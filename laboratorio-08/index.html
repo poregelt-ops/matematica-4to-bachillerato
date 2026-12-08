@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio Visual 08 · el simulador financiero en acción · Cuarto Bachillerato</title>
+<style>
+
+:root{--egv-navy:#1B2A4A;--egv-blue:#2563EB;--egv-orange:#F57C00;--egv-white:#FFFFFF;--egv-gray:#F3F4F6;--egv-red:#DC2626;--egv-line:#D7DCE5;--egv-soft-blue:#E8EFFD;--egv-soft-orange:#FFF1E0;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--egv-gray);color:var(--egv-navy);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 .9em}
+a{color:var(--egv-blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.teoria{-webkit-user-select:none;user-select:none}
+.cintillo{background:var(--egv-navy);color:#fff;font-size:.72rem;letter-spacing:.12em;text-align:center;padding:6px 10px;font-weight:700}
+.cintillo span{color:var(--egv-orange)}
+.toolbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--egv-line);box-shadow:0 2px 10px rgba(27,42,74,.08)}
+.toolbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.marca{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.marca svg{width:44px;height:44px;flex:0 0 44px}
+.marca-txt{font-weight:800;font-size:.78rem;letter-spacing:.06em;line-height:1.2}
+.marca-txt small{display:block;font-weight:600;color:var(--egv-blue);letter-spacing:.02em;font-size:.72rem}
+.btn{appearance:none;border:2px solid transparent;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;line-height:1.2;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(27,42,74,.15)}
+.btn:focus-visible{outline:3px solid var(--egv-orange);outline-offset:2px}
+.btn svg{width:18px;height:18px}
+.btn-navy{background:var(--egv-navy);color:#fff}
+.btn-blue{background:var(--egv-blue);color:#fff}
+.btn-orange{background:var(--egv-orange);color:var(--egv-navy)}
+.btn-ghost{background:#fff;color:var(--egv-navy);border-color:var(--egv-line)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;pointer-events:none}
+.progreso{height:8px;background:#E5E7EB}
+.progreso-barra{height:100%;width:0;background:var(--egv-orange);transition:width .4s}
+.progreso-txt{font-size:.75rem;font-weight:700;padding:3px 16px;text-align:right;background:#fff}
+main{padding:20px 0 10px}
+.hero{background:linear-gradient(135deg,#1B2A4A,#24365e);color:#fff;border-radius:var(--radius);padding:24px;margin-bottom:20px;border-bottom:8px solid var(--egv-orange)}
+.hero small{letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;opacity:.9}
+.hero h1{font-size:1.7rem;margin:6px 0 8px}
+.hero p{margin:0;opacity:.95}
+.estaciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.estaciones a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700}
+.estaciones a.hecha{background:var(--egv-orange);color:var(--egv-navy);border-color:var(--egv-orange)}
+.card{background:#fff;border-radius:var(--radius);box-shadow:0 1px 3px rgba(27,42,74,.08);padding:22px;margin-bottom:20px;border:1px solid var(--egv-line);scroll-margin-top:110px}
+.sec-titulo{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sec-num{background:var(--egv-navy);color:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:.8rem;letter-spacing:.05em}
+.sec-titulo h2{margin:0;font-size:1.3rem}
+.tipo{margin-left:auto;font-size:.75rem;font-weight:800;color:var(--egv-blue);background:var(--egv-soft-blue);border-radius:999px;padding:3px 10px}
+.nota{background:var(--egv-soft-blue);border-left:5px solid var(--egv-blue);border-radius:10px;padding:12px 14px;margin:12px 0}
+.nota-naranja{background:var(--egv-soft-orange);border-left-color:var(--egv-orange)}
+.marcar{display:flex;justify-content:flex-end;margin-top:12px}
+.marcar label{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;background:var(--egv-gray);border:2px solid var(--egv-line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.marcar input{accent-color:var(--egv-orange);width:18px;height:18px}
+
+/* Infografía */
+.info svg{width:100%;height:auto;display:block}
+
+/* Mapa conceptual desplegable */
+.cmap-barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.arbol,.arbol ul{list-style:none;margin:0;padding:0}
+.arbol ul{margin-left:22px;padding-left:16px;border-left:3px dashed var(--egv-line)}
+.arbol li{margin:8px 0;position:relative}
+.arbol ul>li::before{content:"";position:absolute;left:-16px;top:20px;width:14px;border-top:3px dashed var(--egv-line)}
+.cn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--egv-blue);background:#fff;color:var(--egv-navy);border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;text-align:left;max-width:100%}
+.cn[aria-expanded]::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--egv-orange);color:var(--egv-navy);font-weight:900;flex:0 0 22px}
+.cn[aria-expanded="true"]::before{content:"−"}
+.cn.raiz{background:var(--egv-navy);color:#fff;border-color:var(--egv-navy);font-size:1.1rem}
+.cn.hoja{border-style:dashed;font-weight:500;cursor:default;background:var(--egv-gray);border-color:var(--egv-line)}
+.cn:focus-visible{outline:3px solid var(--egv-orange)}
+.cn-conector{font-size:.78rem;color:var(--egv-blue);font-weight:700;font-style:italic;display:block;margin:2px 0 0 4px}
+.arbol li>ul[hidden]{display:none}
+
+/* Video */
+.video{position:relative;width:100%;aspect-ratio:16/9;background:#0f172a;border-radius:12px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+.obs label{font-weight:700;font-size:.9rem;display:block;margin:8px 0 4px}
+textarea{width:100%;min-height:76px;resize:none;overflow:hidden;padding:10px 12px;border:2px solid var(--egv-line);border-radius:10px;font:inherit;color:var(--egv-navy);line-height:1.5}
+textarea:focus{outline:none;border-color:var(--egv-blue);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+
+/* Presentación */
+.deck{border:2px solid var(--egv-navy);border-radius:var(--radius);overflow:hidden;background:#fff}
+.slide{display:none;min-height:300px;padding:28px;position:relative}
+.slide.activa{display:block;animation:aparece .35s ease}
+@keyframes aparece{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.slide h3{font-size:1.5rem;color:var(--egv-navy)}
+.slide .grande{font-size:3rem;line-height:1}
+.slide.portada{background:var(--egv-navy);color:#fff}
+.slide.portada h3{color:#fff;font-size:1.8rem}
+.slide.portada b{color:var(--egv-orange)}
+.deck-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--egv-gray);padding:10px 14px;border-top:1px solid var(--egv-line)}
+.puntos{display:flex;gap:6px}
+.puntos span{width:10px;height:10px;border-radius:50%;background:var(--egv-line)}
+.puntos span.on{background:var(--egv-orange)}
+.dos-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dos-col div{background:var(--egv-gray);border-radius:12px;padding:12px}
+
+/* Escena del mercado */
+.escena-wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.escena svg{width:100%;height:auto;display:block;border-radius:12px;border:2px solid var(--egv-line)}
+.hot{cursor:pointer}
+.hot circle.pulso{fill:var(--egv-orange);stroke:#fff;stroke-width:3}
+.hot text{fill:var(--egv-navy);font-weight:900;font-size:18px;pointer-events:none}
+.hot.ok circle.pulso{fill:var(--egv-blue)}
+.hot.ok text{fill:#fff}
+.hot.sel circle.pulso{stroke:var(--egv-navy);stroke-width:5}
+.hot:focus{outline:none}
+.hot:focus-visible circle.pulso{stroke:var(--egv-navy);stroke-width:6}
+.panel{background:var(--egv-gray);border-radius:var(--radius);padding:16px;border:2px dashed var(--egv-line);min-height:240px}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opc button{border:2px solid var(--egv-line);background:#fff;border-radius:10px;padding:8px;font:inherit;font-weight:700;color:var(--egv-navy);cursor:pointer}
+.opc button:hover{border-color:var(--egv-blue)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.92rem}
+.fb.ok{background:var(--egv-soft-blue);border-left:5px solid var(--egv-blue)}
+.fb.mal{background:#FEF2F2;border-left:5px solid var(--egv-red)}
+.puntaje{font-weight:800;background:var(--egv-soft-orange);border:2px solid var(--egv-orange);border-radius:10px;padding:8px 14px;display:inline-block}
+
+.pie-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+footer{background:var(--egv-navy);color:#fff;padding:18px 0;font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.toast-zona{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;width:min(560px,calc(100% - 24px));pointer-events:none}
+.toast{background:var(--egv-navy);color:#fff;border-left:6px solid var(--egv-orange);border-radius:12px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.25);font-size:.92rem}
+body.pseudo-fs .toolbar{position:fixed;left:0;right:0}
+body.pseudo-fs main{padding-top:110px}
+body.pseudo-fs .wrap{max-width:1280px}
+@media (max-width:820px){.video-grid,.escena-wrap,.dos-col{grid-template-columns:1fr}}
+@media (max-width:520px){.hero h1{font-size:1.35rem}.card{padding:16px}.marca-txt small{display:none}.btn{padding:8px 10px;font-size:.82rem}.slide{padding:18px}.opc{grid-template-columns:1fr}}
+@media print{
+  .toolbar,.progreso,.progreso-txt,.pie-nav,.toast-zona,.cmap-barra,.deck-barra,.marcar,.video,.cintillo{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;break-inside:avoid}
+  .slide{display:block!important;min-height:0;border-bottom:1px solid #ccc}
+  .arbol ul[hidden]{display:block!important}
+  .hero{background:#fff;color:var(--egv-navy);border:2px solid var(--egv-navy)}
+}
+
+/* ---- Infografía en HTML ---- */
+.ig{background:var(--egv-gray);border-radius:18px;overflow:hidden;border:1px solid var(--egv-line)}
+.ig-cab{background:var(--egv-navy);color:#fff;padding:20px 24px;border-bottom:8px solid var(--egv-orange)}
+.ig-cab h3{color:#fff;font-size:1.6rem;margin:0 0 4px}
+.ig-cab p{color:var(--egv-orange);font-weight:700;margin:0}
+.ig-cuerpo{padding:18px 20px}
+.ig-tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.ig-t{background:#fff;border:3px solid var(--egv-blue);border-radius:16px;padding:14px}
+.ig-t:nth-child(even){border-color:var(--egv-orange)}
+.ig-t .ico{font-size:1.8rem;line-height:1}
+.ig-t h4{margin:6px 0 4px;font-size:1.1rem}
+.ig-t p{font-size:.9rem;margin:0 0 6px}
+.ig-t b.q{color:var(--egv-blue);font-size:.88rem;display:block}
+.ig-sub{font-size:1.15rem;margin:6px 0 10px}
+.ig-pasos{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:16px}
+.ig-paso{flex:1 1 150px;background:var(--egv-navy);color:#fff;border-radius:14px;padding:12px;position:relative;font-size:.9rem;font-weight:600}
+.ig-paso:last-child{background:var(--egv-blue)}
+.ig-paso b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--egv-orange);color:var(--egv-navy);font-weight:900;margin-bottom:6px}
+.ig-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.ig-dato{background:#fff;border-left:8px solid var(--egv-orange);border-radius:12px;padding:12px}
+.ig-dato b{display:block;font-size:1.6rem;color:var(--egv-navy);line-height:1.1}
+.ig-dato span{font-size:.85rem}
+.ig-barras{background:#fff;border-radius:14px;padding:14px;margin-bottom:16px}
+.ig-barra{display:grid;grid-template-columns:minmax(110px,32%) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:.88rem}
+.ig-barra .pista{background:var(--egv-gray);border-radius:999px;height:16px;overflow:hidden}
+.ig-barra .relleno{height:100%;background:linear-gradient(90deg,var(--egv-blue),var(--egv-orange));border-radius:999px}
+.ig-pie{font-size:.78rem;padding:0 20px 14px;color:#4B5563}
+/* ---- Interactivos ---- */
+.cub-zona{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.cub{background:var(--egv-gray);border:2px dashed var(--egv-line);border-radius:14px;padding:10px;min-height:110px}
+.cub h4{font-size:.95rem;margin:0 0 6px;color:var(--egv-blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip-x{border:2px solid var(--egv-navy);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:.88rem;color:var(--egv-navy);cursor:pointer;text-align:left}
+.chip-x.sel{background:var(--egv-orange);border-color:var(--egv-orange)}
+.chip-x.ok{background:var(--egv-soft-blue);border-color:var(--egv-blue);cursor:default}
+.cub-zona .cub button.destino{display:block;width:100%;margin-top:6px;border:2px solid var(--egv-blue);background:#fff;border-radius:10px;padding:6px;font:inherit;font-weight:700;color:var(--egv-blue);cursor:pointer}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ctrl{margin-bottom:12px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;font-size:.9rem;margin-bottom:4px}
+.ctrl input[type=range]{width:100%;accent-color:var(--egv-orange)}
+.ctrl input[type=text],.ctrl input[type=number],.ctrl select{width:100%;padding:8px 10px;border:2px solid var(--egv-line);border-radius:10px;font:inherit;color:var(--egv-navy)}
+.resultado{background:var(--egv-navy);color:#fff;border-radius:14px;padding:16px;border-bottom:6px solid var(--egv-orange)}
+.resultado b.big{display:block;font-size:2.2rem;color:var(--egv-orange);line-height:1.1}
+.medidor{height:18px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden;margin:10px 0}
+.medidor div{height:100%;background:var(--egv-orange);transition:width .3s}
+.piramide svg{width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid var(--egv-line)}
+.apa-out{background:#fff;border:2px solid var(--egv-blue);border-radius:12px;padding:12px;font-family:Georgia,"Times New Roman",serif;line-height:1.6;padding-left:2.2em;text-indent:-1.6em;min-height:60px}
+.reto-lista{margin:8px 0 0;padding-left:18px}
+.doc-fuente{background:#fff;border:1px solid var(--egv-line);border-left:8px solid var(--egv-orange);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.doc-fuente h4{margin:8px 0 6px}
+.doc-texto{font-family:Georgia,"Times New Roman",serif;line-height:1.65}
+.doc-tipo{display:inline-block;background:var(--egv-navy);color:#fff;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.doc-ref{font-size:.8rem;color:#4B5563;margin:8px 0 0}
+.doc-q{border:2px solid var(--egv-line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.doc-q legend{font-weight:700;padding:0 4px}
+.doc-q label{display:block;margin:5px 0;cursor:pointer}
+.dec-paso{background:#fff;border:2px solid var(--egv-line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.dec-paso h4{margin:8px 0 6px}
+.dec-ops{display:grid;gap:8px;margin:10px 0}
+.dec-op{text-align:left;border:2px solid var(--egv-blue);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-weight:600;color:var(--egv-navy);cursor:pointer}
+.dec-op:hover:not(:disabled){background:var(--egv-gray)}
+.dec-op:disabled{opacity:.55;cursor:default}
+.dec-op.elegida{opacity:1;background:var(--egv-soft-blue)}
+@media (max-width:820px){.calc{grid-template-columns:1fr}}
+@media print{.ig-cab{background:#fff!important;color:var(--egv-navy)!important;border:2px solid var(--egv-navy)}.ig-cab h3{color:var(--egv-navy)}.ig-paso{background:#fff!important;color:var(--egv-navy)!important;border:1px solid var(--egv-navy)}}
+.tv{border-collapse:collapse;margin:6px auto;font-size:1rem}.tv th,.tv td{border:1px solid var(--egv-line,#D7DCE5);padding:6px 10px;text-align:center;min-width:46px}.tv th{background:#1B2A4A;color:#fff;font-family:'Cambria Math','Times New Roman',serif}.tv-h{background:#2563EB!important}.tv-dado{background:#F3F6FD;font-weight:700}
+.tv-c{width:44px;height:36px;border:2px solid #cbd5e1;border-radius:8px;background:#EEF1F6;font-weight:800;font-size:1rem;cursor:pointer}.tv-c.tv-bien{background:#dcfce7;border-color:#16a34a}.tv-c.tv-mal{background:#fee2e2;border-color:#dc2626}
+.reto-n{border:1px solid var(--egv-line,#D7DCE5);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}.num-resp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.num-in{font-size:17px;padding:8px 12px;border:2px solid #cbd5e1;border-radius:10px;min-width:140px;max-width:200px}.num-in.egv-err{border-color:#dc2626}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.92em;line-height:1.15}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}.mx{font-family:'Cambria Math','STIX Two Math','Times New Roman',serif;font-size:1.08em;white-space:nowrap}.formula{display:block;text-align:center;font-family:'Cambria Math','STIX Two Math','Times New Roman',serif;font-size:1.2em;background:#F3F6FD;border-radius:10px;padding:10px 12px;margin:10px 0;overflow-x:auto}
+.rf td{min-width:58px}.rf-in{width:56px;font-size:1rem;padding:5px;border:2px solid #cbd5e1;border-radius:8px;text-align:center}.rf-in.egv-err{border-color:#dc2626;background:#fee2e2}.rf-res{background:#FFF1E0;border-color:#F57C00}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="egv-iso" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30" fill="#1B2A4A"/>
+      <circle cx="32" cy="32" r="25" fill="none" stroke="#2563EB" stroke-width="3.5"/>
+      <path d="M32 9 A23 23 0 0 1 55 32" fill="none" stroke="#F57C00" stroke-width="4" stroke-linecap="round"/>
+      <text x="32" y="38.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-weight="800" font-size="17" fill="#FFFFFF" letter-spacing=".5">EGV</text>
+    </symbol></defs></svg>
+<div class="cintillo">COLEGIO EDUCA GUATE VIRTUAL <span>•</span> NIVEL DIVERSIFICADO (BACHILLERATO)</div>
+<header class="toolbar">
+  <div class="wrap">
+    <div class="marca"><svg role="img" aria-label="Isotipo EGV"><use href="#egv-iso"/></svg><div class="marca-txt">COLEGIO EDUCA GUATE VIRTUAL<small id="marcaSub"></small></div></div>
+    <button class="btn btn-ghost" id="btnFS" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="btnFSTxt">Modo Pantalla Completa</span></button>
+  </div>
+  <div class="progreso" role="progressbar" aria-label="Estaciones completadas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progreso"><div class="progreso-barra" id="progresoBarra"></div></div>
+  <div class="progreso-txt" id="progresoTxt"></div>
+</header>
+<main class="wrap">
+  <section class="hero" id="hero"></section>
+  <div id="estaciones"></div>
+  <nav class="pie-nav" aria-label="Navegación entre lecciones">
+    <a class="btn btn-ghost" id="btnAnterior" href="#">← Lección Anterior</a>
+    <a class="btn btn-navy" id="btnSiguiente" href="#">Siguiente Lección →</a>
+  </nav>
+</main>
+<footer><div class="wrap"><div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" aria-hidden="true"><use href="#egv-iso"/></svg><b>COLEGIO EDUCA GUATE VIRTUAL</b></div><div id="pieTxt"></div></div></footer>
+<div class="toast-zona" id="toasts" aria-live="polite"></div>
+<script>
+var DATA = {"titulo": "el simulador financiero en acción", "intro": "Recorre las cinco estaciones: una infografía, un mapa conceptual, videos, una presentación y el ordenador de pasos del proyecto. Marca cada estación al terminarla.", "estaciones": [{"tipo": "infografia", "corto": "Infografía", "titulo": "Infografía: tres modelos del dinero", "ig": {"titulo": "Q 1 000 al 10 % durante 10 años", "subtitulo": "Comparación de los tres modelos del simulador", "bloques": [{"tipo": "barras", "items": [{"t": "Interés simple: capital de Q 1 000", "v": 2000, "e": "Q 2 000"}, {"t": "Interés compuesto: capital de Q 1 000", "v": 2594, "e": "Q 2 594"}, {"t": "Anualidad: Q 1 000 cada año", "v": 15937, "e": "Q 15 937"}]}, {"tipo": "tarjetas", "titulo": "Lo que aprendiste en la unidad y usas aquí", "items": [{"ico": "🔢", "t": "Potencias", "d": "La semana 3: (1 + r)ⁿ."}, {"ico": "📈", "t": "Progresiones", "d": "La semana 5: aritméticas y geométricas."}, {"ico": "🧮", "t": "Álgebra", "d": "Las semanas 6 y 7: operar y simplificar fórmulas."}, {"ico": "🧠", "t": "Lógica", "d": "La semana 1: «si cambia la tasa, entonces…»."}]}, {"tipo": "pasos", "titulo": "El proyecto en cinco pasos", "items": ["Panel de datos", "Tabla de años", "Fórmulas", "Gráfico", "Análisis"]}]}, "nota": "<b>Para observar:<\/b> ¿por qué la anualidad da mucho más que los otros dos modelos? ¿Cuánto dinero puso en total la persona?"}, {"tipo": "mapa", "corto": "Mapa conceptual", "titulo": "Mapa conceptual: la Unidad I", "intro": "Abre cada nodo con el botón <b>+<\/b> y lee los conectores en azul.", "arbol": {"t": "Unidad I", "h": [{"c": "razona con", "t": "Lógica y conjuntos", "h": [{"t": "Tablas de verdad"}, {"t": "Diagramas de Venn"}]}, {"c": "calcula con", "t": "Sistemas numéricos", "h": [{"t": "Reales: potencias y radicales"}, {"t": "Complejos: a + bi"}]}, {"c": "reconoce", "t": "Patrones", "h": [{"t": "Progresiones aritméticas"}, {"t": "Progresiones geométricas"}]}, {"c": "transforma con", "t": "Álgebra", "h": [{"t": "Productos notables y Ruffini"}, {"t": "Factorización"}]}, {"c": "se integra en el", "t": "Simulador Financiero", "h": [{"t": "Interés simple y compuesto"}, {"t": "Anualidades"}, {"t": "Hoja de cálculo"}]}]}}, {"tipo": "videos", "corto": "Videos", "titulo": "Videos y guía de observación", "videos": [{"id": "yL7SmombhLM", "titulo": "Calculando Interés Compuesto en Excel", "canal": "Juan Esquivel Méndez", "tipo": "Video principal"}, {"id": "oasyJk8kXj4", "titulo": "Cómo calcular el interés compuesto en Excel paso a paso", "canal": "Ninja del Excel", "tipo": "Video complementario", "rotulo": "Video complementario: otra forma de construir la tabla", "nota": "<b>Practica junto con el video.<\/b> Abre una hoja de cálculo y repite cada paso."}], "obs": ["¿Qué fórmula usa el primer video para el monto de cada año?", "¿Cómo fija el segundo video la celda de la tasa?", "Escribe una duda para la sesión en vivo."]}, {"tipo": "presentacion", "corto": "Presentación", "titulo": "Presentación: el poder de empezar temprano", "slides": [{"ico": "⏳", "t": "Dos ahorradores", "html": "<p>Ana ahorra Q 1 000 al año desde los 18 hasta los 27 años y luego deja de depositar. Luis empieza a los 28 y deposita Q 1 000 al año hasta los 37. Ambos al 8 %.<\/p>", "portada": true}, {"ico": "1️⃣", "t": "Lo que aportó cada uno", "html": "<p>Los dos depositaron <b>Q 10 000<\/b> en total.<\/p>"}, {"ico": "2️⃣", "t": "Ana a los 27 años", "html": "<p class=\"formula\">VF = 1 000 · (1,08¹⁰ − 1) / 0,08 ≈ Q 14 487<\/p>"}, {"ico": "3️⃣", "t": "Ana a los 37 años", "html": "<p>Sin depositar más, su dinero sigue creciendo diez años: 14 487 · 1,08¹⁰ ≈ <b>Q 31 276<\/b>.<\/p>"}, {"ico": "4️⃣", "t": "Luis a los 37 años", "html": "<p>Sus diez depósitos suman lo mismo que los de Ana a los 27: <b>Q 14 487<\/b>.<\/p>"}, {"ico": "🎯", "t": "Conclusión", "html": "<p>Con el mismo dinero aportado, Ana tiene más del doble. En el interés compuesto, el <b>tiempo<\/b> es el ingrediente más poderoso.<\/p>", "portada": true}]}, {"tipo": "interactivo", "kind": "ordenar", "corto": "Ordenador", "etiqueta": "Ordenador del proyecto", "titulo": "Ordena los pasos del Simulador Financiero", "intro": "Usa las flechas para ordenar los pasos de construcción del simulador. Luego verifica.", "pasos": ["Definir la meta financiera y los datos: capital, tasa, años y depósito", "Crear el panel de datos con rótulos en las celdas B1 a B4", "Escribir los años desde 0 en la columna A", "Escribir las fórmulas del primer año con referencias absolutas", "Copiar las fórmulas hacia abajo hasta el último año", "Insertar un gráfico de líneas con títulos y leyenda", "Probar escenarios cambiando la tasa o el capital", "Redactar el análisis y la recomendación financiera"], "explicacion": "Primero se definen los datos y el panel, luego la tabla y sus fórmulas, después el gráfico, y al final se prueban escenarios y se analizan los resultados.", "pista": "Las fórmulas necesitan que el panel de datos ya exista, y el gráfico necesita la tabla completa."}], "num": "08", "semana": 8, "unidad": "I", "indicador": "Competencias 1 y 2", "prev": "../laboratorio-07/index.html", "next": "../laboratorio-09/index.html"};
+(function(){
+'use strict';
+var D = DATA, CLAVE = 'egv_4bach_matematica_laboratorio_' + D.num, N = D.estaciones.length;
+var MSG = 'En Colegio EducaGuate Virtual valoramos tu pensamiento original. Redacta tus respuestas con tus propias palabras.';
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+var S = {estaciones:{}, obs:{}, inter:{}};
+try{ var raw = localStorage.getItem(CLAVE); if(raw){ var o = JSON.parse(raw); if(o){ S.estaciones = o.estaciones||{}; S.obs = o.obs||{}; S.inter = o.inter||{}; } } }catch(e){}
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(S)); }catch(e){} }
+var ult='', ultT=0;
+function toast(t){ var n=Date.now(); if(t===ult && n-ultT<1800) return; ult=t; ultT=n; var d=document.createElement('div'); d.className='toast'; d.textContent=t; $('#toasts').appendChild(d); setTimeout(function(){ d.remove(); }, 4200); }
+var ICO = {infografia:'🖼️ Infografía', mapa:'🧠 Mapa conceptual', videos:'🎬 Video', presentacion:'📊 Presentación', interactivo:'🧩 Interactivo'};
+
+/* ---------- Render ---------- */
+$('#marcaSub').textContent = '② Laboratorio Visual · S' + D.num + ' · Matemáticas';
+$('#hero').innerHTML = '<small>Unidad ' + esc(D.unidad) + ' · Semana ' + D.semana + ' · ' + esc(D.indicador) + '</small><h1>Laboratorio Visual: ' + esc(D.titulo) + '</h1><p>' + D.intro + '</p><nav class="estaciones" aria-label="Estaciones" id="navEst">' + D.estaciones.map(function(e,i){ return '<a href="#e'+(i+1)+'">'+(i+1)+' · '+esc(e.corto)+'</a>'; }).join('') + '</nav>';
+$('#pieTxt').textContent = 'Matemáticas · Cuarto Bachillerato · Laboratorio Visual ' + D.num;
+var prev = $('#btnAnterior'), next = $('#btnSiguiente');
+if(D.prev) prev.href = D.prev; else { prev.setAttribute('aria-disabled','true'); prev.tabIndex = -1; }
+if(D.next) next.href = D.next; else { next.setAttribute('aria-disabled','true'); next.tabIndex = -1; }
+$$('.pie-nav a').forEach(function(a){ a.addEventListener('click', function(e){ if(a.getAttribute('aria-disabled') === 'true') e.preventDefault(); }); });
+
+$('#estaciones').innerHTML = D.estaciones.map(function(e,i){
+  var tipoTxt = e.tipo === 'interactivo' ? '🧩 ' + (e.etiqueta || 'Interactivo') : ICO[e.tipo];
+  return '<section class="card' + (e.tipo === 'videos' || e.tipo === 'interactivo' ? '' : ' teoria') + '" id="e'+(i+1)+'"><div class="sec-titulo"><span class="sec-num">ESTACIÓN '+(i+1)+'</span><h2>'+esc(e.titulo)+'</h2><span class="tipo">'+tipoTxt+'</span></div>' +
+    (e.intro ? '<p>'+e.intro+'</p>' : '') + '<div id="cuerpo-'+i+'"></div>' + (e.nota ? '<div class="nota nota-naranja">'+e.nota+'</div>' : '') +
+    '<div class="marcar"><label><input type="checkbox" data-estacion="'+(i+1)+'"> Estación completada</label></div></section>';
+}).join('');
+
+
+function infografia(e){
+  var h = '<div class="ig" role="img" aria-label="Infografía: '+esc(e.ig.titulo)+'"><div class="ig-cab"><h3>'+esc(e.ig.titulo)+'</h3><p>'+esc(e.ig.subtitulo)+'</p></div><div class="ig-cuerpo">';
+  e.ig.bloques.forEach(function(b){
+    if(b.titulo) h += '<h4 class="ig-sub">'+esc(b.titulo)+'</h4>';
+    if(b.tipo === 'tarjetas') h += '<div class="ig-tarjetas">' + b.items.map(function(t){ return '<div class="ig-t"><div class="ico" aria-hidden="true">'+t.ico+'</div><h4>'+esc(t.t)+'</h4><p>'+esc(t.d)+'</p>'+(t.q?'<b class="q">'+esc(t.q)+'</b>':'')+'</div>'; }).join('') + '</div>';
+    if(b.tipo === 'pasos') h += '<div class="ig-pasos">' + b.items.map(function(t,j){ return '<div class="ig-paso"><b>'+(j+1)+'</b><br>'+esc(t)+'</div>'; }).join('') + '</div>';
+    if(b.tipo === 'datos') h += '<div class="ig-datos">' + b.items.map(function(t){ return '<div class="ig-dato"><b>'+esc(t.n)+'</b><span>'+esc(t.t)+'</span></div>'; }).join('') + '</div>';
+    if(b.tipo === 'barras'){ var mx = Math.max.apply(null, b.items.map(function(t){return t.v;})); h += '<div class="ig-barras">' + b.items.map(function(t){ return '<div class="ig-barra"><span>'+esc(t.t)+'</span><div class="pista"><div class="relleno" style="width:'+(t.v/mx*100).toFixed(1)+'%"></div></div><b>'+esc(t.e)+'</b></div>'; }).join('') + '</div>'; }
+  });
+  return h + '</div>' + (e.ig.fuente ? '<div class="ig-pie">Fuente: '+esc(e.ig.fuente)+'</div>' : '<div class="ig-pie">Colegio EducaGuate Virtual · Matemáticas · Cuarto Bachillerato</div>') + '</div>';
+}
+function mapa(e, c, i){
+  var total = 0;
+  function nodo(n, raiz){ var tiene = n.h && n.h.length, h = '<li>' + (n.c ? '<span class="cn-conector">'+esc(n.c)+'</span>' : ''); if(tiene){ total++; h += '<button type="button" class="cn'+(raiz?' raiz':'')+'" aria-expanded="'+(raiz?'true':'false')+'">'+esc(n.t)+'</button><ul'+(raiz?'':' hidden')+'>'+n.h.map(function(x){return nodo(x,false);}).join('')+'</ul>'; } else h += '<span class="cn hoja">'+esc(n.t)+'</span>'; return h + '</li>'; }
+  c.innerHTML = '<div class="cmap-barra"><button class="btn btn-blue" type="button" data-cm="abrir">Expandir todo</button><button class="btn btn-ghost" type="button" data-cm="cerrar">Contraer todo</button><span class="cm-cont" style="align-self:center;font-weight:700;font-size:.85rem;color:var(--egv-blue)"></span></div><ul class="arbol">' + nodo(e.arbol, true) + '</ul>';
+  var vistos = {};
+  function contar(){ var bs = $$('button.cn', c); bs.forEach(function(b,j){ if(b.getAttribute('aria-expanded') === 'true') vistos[j] = 1; }); var n = Object.keys(vistos).length; $('.cm-cont', c).textContent = 'Nodos abiertos: '+n+' de '+bs.length; if(n === bs.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Exploraste todo el mapa conceptual! Estación '+(i+1)+' completada.'); } }
+  $$('button.cn', c).forEach(function(b){ b.addEventListener('click', function(){ var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; contar(); }); });
+  $('[data-cm="abrir"]', c).addEventListener('click', function(){ $$('button.cn', c).forEach(function(b){ b.setAttribute('aria-expanded','true'); b.nextElementSibling.hidden = false; }); contar(); });
+  $('[data-cm="cerrar"]', c).addEventListener('click', function(){ $$('button.cn', c).forEach(function(b,j){ if(j>0){ b.setAttribute('aria-expanded','false'); b.nextElementSibling.hidden = true; } }); contar(); });
+  contar();
+}
+function ajustar(t){ t.style.height='auto'; t.style.height=Math.max(t.scrollHeight+4,76)+'px'; }
+function videos(e, c, i){
+  var v0 = e.videos[0], h = '<div class="video-grid"><div>' + caja(v0) + '</div><div class="obs"><h3 style="font-size:1.05rem">Guía de observación</h3><p style="font-size:.9rem">Mientras ves el video, toma notas breves. No se califican, pero te servirán para el Reto y el foro.</p>' +
+    e.obs.map(function(q,j){ var id = 'o'+i+'_'+j; return '<label for="'+id+'">'+(j+1)+'. '+esc(q)+'</label><textarea id="'+id+'" data-obs="'+id+'"></textarea>'; }).join('') + '</div></div>';
+  e.videos.slice(1).forEach(function(v){ h += '<h3 style="margin-top:22px;font-size:1.1rem">'+esc(v.rotulo || 'Video complementario')+'</h3><div class="video-grid"><div>' + caja(v) + '</div><div class="nota" style="margin-top:0">'+(v.nota||'')+'</div></div>'; });
+  c.innerHTML = h;
+  $$('.video', c).forEach(function(v){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-orange'; b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:90%';
+    b.textContent = '▶ Reproducir: ' + v.getAttribute('data-titulo');
+    b.addEventListener('click', function(){ var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + v.getAttribute('data-id') + '?autoplay=1&rel=0'; f.title = v.getAttribute('data-titulo'); f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; v.innerHTML = ''; v.appendChild(f); });
+    v.appendChild(b);
+  });
+  $$('[data-obs]', c).forEach(function(t){ var k = t.getAttribute('data-obs'); t.value = S.obs[k] || ''; ajustar(t); t.addEventListener('input', function(){ S.obs[k] = t.value; ajustar(t); guardar(); }); });
+  function caja(v){ return '<div class="video" data-id="'+esc(v.id)+'" data-titulo="'+esc(v.titulo)+'"></div><p style="font-size:.85rem;margin-top:6px"><b>'+esc(v.tipo || 'Video')+':</b> «'+esc(v.titulo)+'», canal '+esc(v.canal)+'. YouTube.</p>'; }
+}
+function presentacion(e, c, i){
+  c.innerHTML = '<div class="deck" tabindex="0" aria-roledescription="presentación" aria-label="'+esc(e.titulo)+'. Usa las flechas para avanzar.">' +
+    e.slides.map(function(s,j){ return '<div class="slide'+(s.portada?' portada':'')+(j===0?' activa':'')+'"><div class="grande" aria-hidden="true">'+s.ico+'</div><h3>'+esc(s.t)+'</h3>'+s.html+'</div>'; }).join('') +
+    '<div class="deck-barra"><button class="btn btn-ghost" type="button" data-d="prev">← Anterior</button><div class="puntos">'+e.slides.map(function(){return '<span></span>';}).join('')+'</div><span class="dnum" style="font-weight:700;font-size:.85rem"></span><button class="btn btn-navy" type="button" data-d="next">Siguiente →</button></div></div>';
+  var sl = $$('.slide', c), act = 0, nb = $('[data-d="next"]', c), pb = $('[data-d="prev"]', c);
+  function ir(j){ act = Math.max(0, Math.min(sl.length-1, j)); sl.forEach(function(s,k){ s.classList.toggle('activa', k === act); }); $$('.puntos span', c).forEach(function(p,k){ p.classList.toggle('on', k <= act); }); $('.dnum', c).textContent = (act+1)+' / '+sl.length; pb.disabled = act === 0; nb.textContent = act === sl.length-1 ? 'Terminar ✔' : 'Siguiente →'; }
+  pb.addEventListener('click', function(){ ir(act-1); });
+  nb.addEventListener('click', function(){ if(act === sl.length-1){ if(!S.estaciones[i+1]){ marcar(i+1); toast('Presentación terminada. Estación '+(i+1)+' completada.'); } return; } ir(act+1); });
+  $('.deck', c).addEventListener('keydown', function(ev){ if(ev.key === 'ArrowRight'){ ev.preventDefault(); nb.click(); } if(ev.key === 'ArrowLeft'){ ev.preventDefault(); ir(act-1); } });
+  ir(0);
+}
+
+/* ---------- Interactivos ---------- */
+function fbHTML(ok, t){ return '<div class="fb '+(ok?'ok':'mal')+'">'+(ok?'✔ ':'✘ ')+t+'</div>'; }
+function rango(id, lab, min, max, paso, val, suf){ return '<div class="ctrl"><label for="'+id+'"><span>'+lab+'</span><output id="'+id+'-o"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+paso+'" value="'+val+'" data-suf="'+(suf||'')+'"></div>'; }
+var INTER = {};
+
+/* Cubetas: clasificar tarjetas en categorías */
+INTER.cubetas = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}}, sel = null;
+  function pintar(){
+    var pend = e.items.map(function(t,j){ return j; }).filter(function(j){ return !st.ok[j]; });
+    c.innerHTML = '<p style="font-weight:700">Toca una tarjeta y luego la categoría donde corresponde.</p><div class="chips" role="group" aria-label="Tarjetas por clasificar">' + (pend.length ? pend.map(function(j){ return '<button type="button" class="chip-x'+(sel===j?' sel':'')+'" data-j="'+j+'">'+esc(e.items[j].t)+'</button>'; }).join('') : '<b>¡Clasificaste todas las tarjetas!</b>') + '</div>' +
+      '<div class="cub-zona">' + e.categorias.map(function(cat){ return '<div class="cub"><h4>'+esc(cat)+'</h4><div class="chips">' + e.items.map(function(t,j){ return st.ok[j] && t.k === cat ? '<span class="chip-x ok">'+esc(t.t)+'</span>' : ''; }).join('') + '</div><button type="button" class="destino" data-cat="'+esc(cat)+'">Colocar aquí</button></div>'; }).join('') + '</div><div class="cub-fb" aria-live="polite"></div>' +
+      '<p style="margin-top:12px"><span class="puntaje">Clasificadas: '+Object.keys(st.ok).length+' de '+e.items.length+'</span> <button type="button" class="btn btn-ghost" data-rein="1">Reintentar</button></p>';
+    $$('.chip-x[data-j]', c).forEach(function(b){ b.addEventListener('click', function(){ sel = +b.getAttribute('data-j'); pintar(); var f = $('.chip-x.sel', c); if(f) f.focus(); }); });
+    $$('.destino', c).forEach(function(b){ b.addEventListener('click', function(){
+      if(sel === null){ $('.cub-fb', c).innerHTML = fbHTML(false, 'Primero toca una tarjeta.'); return; }
+      var it = e.items[sel], ok = it.k === b.getAttribute('data-cat');
+      if(ok){ st.ok[sel] = 1; sel = null; guardar(); pintar(); $('.cub-fb', c).innerHTML = fbHTML(true, '<b>Correcto.</b> '+esc(it.e)); if(Object.keys(st.ok).length === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Clasificación completa! Estación '+(i+1)+' completada.'); } }
+      else $('.cub-fb', c).innerHTML = fbHTML(false, '<b>«'+esc(it.t)+'» no va en '+esc(b.getAttribute('data-cat'))+'.</b> '+esc(e.pista || 'Relee la definición de cada categoría e intenta de nuevo.'));
+    }); });
+    $('[data-rein]', c).addEventListener('click', function(){ st.ok = {}; sel = null; guardar(); pintar(); });
+  }
+  pintar();
+};
+
+
+/* Tabla de verdad: el estudiante completa las columnas con V o F */
+INTER.tablaverdad = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {r:{}, ok:false}, nv = e.vars.length, filas = Math.pow(2, nv);
+  function val(f, k){ return (f >> (nv-1-k)) & 1 ? 0 : 1; }
+  function pintar(){
+    var h = (e.instruccion ? '<p style="font-weight:700">'+esc(e.instruccion)+'</p>' : '')+'<div style="overflow-x:auto"><table class="tv"><thead><tr>' + e.vars.map(function(v){ return '<th>'+esc(v)+'</th>'; }).join('') + e.cols.map(function(col){ return '<th class="tv-h">'+esc(col.h)+'</th>'; }).join('') + '</tr></thead><tbody>';
+    for(var f=0; f<filas; f++){
+      h += '<tr>' + e.vars.map(function(_,k){ return '<td class="tv-dado">'+(val(f,k)?'V':'F')+'</td>'; }).join('');
+      e.cols.forEach(function(col,ci){ var key = ci+'_'+f, r = st.r[key], cls = st.rev ? (r === undefined ? ' tv-mal' : (r === col.v[f] ? ' tv-bien' : ' tv-mal')) : ''; h += '<td><button type="button" class="tv-c'+cls+'" data-k="'+key+'" aria-label="Fila '+(f+1)+', '+esc(col.h)+'"'+(st.ok?' disabled':'')+'>'+(r === undefined ? '?' : (r ? 'V' : 'F'))+'</button></td>'; });
+      h += '</tr>';
+    }
+    h += '</tbody></table></div><div class="tv-fb" aria-live="polite"></div><p style="margin-top:10px"><button type="button" class="btn btn-blue" data-ver="1"'+(st.ok?' disabled':'')+'>Verificar tabla</button> <button type="button" class="btn btn-ghost" data-rein="1">Reiniciar</button></p>';
+    c.innerHTML = h;
+    $$('.tv-c', c).forEach(function(b){ b.addEventListener('click', function(){ var k = b.getAttribute('data-k'), r = st.r[k]; st.r[k] = r === undefined ? 1 : (r ? 0 : 1); st.rev = false; guardar(); pintar(); var nb = $('.tv-c[data-k="'+k+'"]', c); if(nb) nb.focus(); }); });
+    $('[data-ver]', c).addEventListener('click', function(){
+      var total = filas*e.cols.length, bien = 0, vacias = 0;
+      e.cols.forEach(function(col,ci){ for(var f=0; f<filas; f++){ var r = st.r[ci+'_'+f]; if(r === undefined) vacias++; else if(r === col.v[f]) bien++; } });
+      if(vacias){ $('.tv-fb', c).innerHTML = fbHTML(false, 'Faltan '+vacias+' casillas por completar.'); return; }
+      st.rev = true;
+      if(bien === total){ st.ok = true; guardar(); pintar(); $('.tv-fb', c).innerHTML = fbHTML(true, '<b>¡Tabla correcta!</b> '+(e.cierre || '')); if(!S.estaciones[i+1]){ marcar(i+1); toast('¡Tabla de verdad completa! Estación '+(i+1)+' completada.'); } }
+      else { guardar(); pintar(); $('.tv-fb', c).innerHTML = fbHTML(false, bien+' de '+total+' casillas correctas. Las rojas están mal. '+esc(e.pista || '')); }
+    });
+    $('[data-rein]', c).addEventListener('click', function(){ st.r = {}; st.ok = false; st.rev = false; guardar(); pintar(); });
+  }
+  pintar();
+};
+
+/* Retos numéricos: respuestas escritas con tolerancia */
+function numVal(s){ s=String(s==null?'':s).trim().replace(/\s+/g,'').replace(/−/g,'-').replace(/^Q/i,'').replace(/[%°]$/,'').replace(/(\d)[a-zA-ZáéíóúñÁÉÍÓÚÑ²³]+\.?$/,'$1'); if(!s) return NaN; if(/^-?\d+(,\d+)?$/.test(s)) s=s.replace(',','.'); var f=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/); if(f) return (+f[1])/(+f[2]); if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN; return +s; }
+INTER.retos = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}};
+  c.innerHTML = (e.instruccion ? '<div style="margin-bottom:10px">'+e.instruccion+'</div>' : '') + e.items.map(function(it,j){ return '<div class="reto-n" id="rn-'+i+'-'+j+'"><div style="font-weight:700">'+(j+1)+'. '+it.q+'</div><div class="num-resp"><label for="rn-in-'+i+'-'+j+'">Respuesta'+(it.u?' ('+esc(it.u)+')':'')+':</label> <input type="text" inputmode="decimal" autocomplete="off" class="num-in" id="rn-in-'+i+'-'+j+'" data-j="'+j+'"> <button type="button" class="btn btn-blue" data-c="'+j+'">Comprobar</button></div><div class="rn-fb" aria-live="polite"></div></div>'; }).join('') + '<p style="margin-top:10px"><span class="puntaje" id="rn-cont-'+i+'"></span></p>';
+  function cont(){ $('#rn-cont-'+i).textContent = 'Retos resueltos: '+Object.keys(st.ok).length+' de '+e.items.length; }
+  e.items.forEach(function(it,j){
+    var box = $('#rn-'+i+'-'+j), inp = $('input', box), fb = $('.rn-fb', box);
+    inp.value = st.r[j] || '';
+    if(st.ok[j]){ inp.disabled = true; $('button', box).disabled = true; fb.innerHTML = fbHTML(true, '<b>Correcto.</b> '+it.e); }
+    inp.addEventListener('input', function(){ st.r[j] = inp.value; guardar(); });
+    $('button', box).addEventListener('click', function(){
+      var v = numVal(inp.value), tol = it.tol != null ? +it.tol : 0.01;
+      if(isNaN(v)){ fb.innerHTML = fbHTML(false, 'Escribe un número, por ejemplo 12,5 o 3/4.'); inp.classList.add('egv-err'); return; }
+      inp.classList.remove('egv-err');
+      if(Math.abs(v - (+it.k)) <= tol){ st.ok[j] = 1; inp.disabled = true; $('button', box).disabled = true; guardar(); fb.innerHTML = fbHTML(true, '<b>Correcto.</b> '+it.e); cont(); if(Object.keys(st.ok).length === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Todos los retos resueltos! Estación '+(i+1)+' completada.'); } }
+      else fb.innerHTML = fbHTML(false, '<b>Aún no.</b> '+(it.pista || 'Revisa tu procedimiento e intenta de nuevo.'));
+    });
+  });
+  cont();
+};
+
+
+/* Bloque de retos numéricos reutilizable dentro de otros interactivos */
+function retosHTML(items, i, pre){ return items.map(function(it,j){ return '<div class="reto-n" id="'+pre+'-'+i+'-'+j+'"><div style="font-weight:700">'+(j+1)+'. '+it.q+'</div><div class="num-resp"><label for="'+pre+'-in-'+i+'-'+j+'">Respuesta'+(it.u?' ('+esc(it.u)+')':'')+':</label> <input type="text" inputmode="decimal" autocomplete="off" class="num-in" id="'+pre+'-in-'+i+'-'+j+'"> <button type="button" class="btn btn-blue">Comprobar</button></div><div class="rn-fb" aria-live="polite"></div></div>'; }).join(''); }
+function retosActivar(items, i, pre, st, alFin){
+  items.forEach(function(it,j){
+    var box = $('#'+pre+'-'+i+'-'+j), inp = $('input', box), fb = $('.rn-fb', box), b = $('button', box);
+    inp.value = st.r[j] || '';
+    if(st.ok[j]){ inp.disabled = true; b.disabled = true; fb.innerHTML = fbHTML(true, '<b>Correcto.</b> '+it.e); }
+    inp.addEventListener('input', function(){ st.r[j] = inp.value; guardar(); });
+    b.addEventListener('click', function(){
+      var v = numVal(inp.value), tol = it.tol != null ? +it.tol : 0.01;
+      if(isNaN(v)){ fb.innerHTML = fbHTML(false, 'Escribe un número, por ejemplo 12,5 o 3/4.'); inp.classList.add('egv-err'); return; }
+      inp.classList.remove('egv-err');
+      if(Math.abs(v - (+it.k)) <= tol){ st.ok[j] = 1; inp.disabled = true; b.disabled = true; guardar(); fb.innerHTML = fbHTML(true, '<b>Correcto.</b> '+it.e); alFin(); }
+      else fb.innerHTML = fbHTML(false, '<b>Aún no.</b> '+(it.pista || 'Revisa tu procedimiento e intenta de nuevo.'));
+    });
+  });
+}
+function qz(n){ var t = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'Q ' + t[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + ',' + t[1]; }
+
+/* Simulador de interés simple y compuesto */
+INTER.interes = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}};
+  c.innerHTML = '<div class="calc"><div>' + rango('ic-c','Capital inicial (Q)', e.capital[0], e.capital[1], e.capital[2], e.capital[3]) + rango('ic-r','Tasa de interés anual (%)', e.tasa[0], e.tasa[1], e.tasa[2], e.tasa[3], ' %') + rango('ic-n','Tiempo (años)', e.anios[0], e.anios[1], 1, e.anios[3], ' años') +
+    '<div class="formula">Simple: M = C(1 + r·n) &nbsp;·&nbsp; Compuesto: M = C(1 + r)<sup>n</sup></div></div>' +
+    '<div><div class="resultado" id="ic-res"></div><div id="ic-bar" style="margin-top:10px"></div></div></div><div style="overflow-x:auto;margin-top:10px"><table class="tv" id="ic-tab"></table></div>' +
+    '<h4 style="margin-top:16px">Retos con el simulador</h4>' + retosHTML(e.items, i, 'ic') + '<p><span class="puntaje" id="ic-cont-'+i+'"></span></p>';
+  function calc(){
+    var C = +$('#ic-c',c).value, r = +$('#ic-r',c).value/100, n = +$('#ic-n',c).value;
+    $$('input[type=range]', c).forEach(function(x){ $('#'+x.id+'-o', c).textContent = (x.id === 'ic-c' ? qz(+x.value) : x.value + x.getAttribute('data-suf')); });
+    var ms = C*(1+r*n), mc = C*Math.pow(1+r,n), mx = Math.max(ms, mc, 1);
+    $('#ic-res',c).innerHTML = '<div>Monto con interés <b>simple</b>: <b>'+qz(ms)+'</b></div><div>Monto con interés <b>compuesto</b>: <b>'+qz(mc)+'</b></div><div style="margin-top:6px">Diferencia: <b>'+qz(mc-ms)+'</b></div>';
+    $('#ic-bar',c).innerHTML = [['Simple', ms, '#2563EB'], ['Compuesto', mc, '#F57C00']].map(function(b){ return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:90px;font-weight:700">'+b[0]+'</span><span style="height:22px;border-radius:6px;background:'+b[2]+';width:'+Math.max(4, b[1]/mx*100*0.7)+'%"></span></div>'; }).join('');
+    var h = '<thead><tr><th>Año</th><th>Simple</th><th>Compuesto</th></tr></thead><tbody>';
+    for(var k=0;k<=n;k++) h += '<tr><td class="tv-dado">'+k+'</td><td>'+qz(C*(1+r*k))+'</td><td>'+qz(C*Math.pow(1+r,k))+'</td></tr>';
+    $('#ic-tab',c).innerHTML = h + '</tbody>';
+  }
+  $$('input[type=range]', c).forEach(function(x){ x.addEventListener('input', calc); });
+  function cont(){ var n = Object.keys(st.ok).length; $('#ic-cont-'+i).textContent = 'Retos resueltos: '+n+' de '+e.items.length; if(n === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Retos del simulador resueltos! Estación '+(i+1)+' completada.'); } }
+  retosActivar(e.items, i, 'ic', st, cont); calc(); cont();
+};
+
+/* Plano de Argand: ubicar números complejos */
+INTER.argand = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}}, R = 5, cel = 34, W = (2*R+2)*cel;
+  function svg(){
+    var s = '<svg viewBox="0 0 '+W+' '+W+'" style="width:100%;max-width:420px;display:block;margin:0 auto;touch-action:manipulation" role="img" aria-label="Plano complejo">';
+    for(var k=-R;k<=R;k++){ var p = (k+R+1)*cel; s += '<line x1="'+cel+'" y1="'+p+'" x2="'+(W-cel)+'" y2="'+p+'" stroke="'+(k===0?'#1B2A4A':'#D7DCE5')+'" stroke-width="'+(k===0?2:1)+'"/><line x1="'+p+'" y1="'+cel+'" x2="'+p+'" y2="'+(W-cel)+'" stroke="'+(k===0?'#1B2A4A':'#D7DCE5')+'" stroke-width="'+(k===0?2:1)+'"/>'; if(k!==0){ s += '<text x="'+p+'" y="'+((R+1)*cel+16)+'" font-size="11" text-anchor="middle" fill="#4B5563">'+(k<0?'−'+(-k):k)+'</text><text x="'+((R+1)*cel-8)+'" y="'+(p+4)+'" font-size="11" text-anchor="end" fill="#4B5563">'+(k===-1?'i':k===1?'−i':(k<0?'':'−')+Math.abs(k)+'i')+'</text>'; } }
+    s += '<text x="'+(W-cel+4)+'" y="'+((R+1)*cel-6)+'" font-size="12" font-weight="700" fill="#1B2A4A" text-anchor="end">Re</text><text x="'+((R+1)*cel+6)+'" y="'+(cel-6)+'" font-size="12" font-weight="700" fill="#1B2A4A">Im</text>';
+    e.puntos.forEach(function(pt,j){ if(st.ok[j]) s += '<circle cx="'+((pt.x+R+1)*cel)+'" cy="'+((R+1-pt.y)*cel)+'" r="7" fill="#16a34a"/><text x="'+((pt.x+R+1)*cel+9)+'" y="'+((R+1-pt.y)*cel-8)+'" font-size="12" font-weight="700" fill="#15803d">'+esc(pt.z)+'</text>'; });
+    for(var x=-R;x<=R;x++) for(var y=-R;y<=R;y++) s += '<circle class="ag-p" data-x="'+x+'" data-y="'+y+'" cx="'+((x+R+1)*cel)+'" cy="'+((R+1-y)*cel)+'" r="11" fill="transparent" style="cursor:pointer"><title>('+x+', '+y+')</title></circle>';
+    return s + '</svg>';
+  }
+  function actual(){ for(var j=0;j<e.puntos.length;j++) if(!st.ok[j]) return j; return -1; }
+  function pintar(msg){
+    var j = actual();
+    c.innerHTML = '<div class="calc"><div>'+svg()+'</div><div><div class="resultado">'+(j<0 ? '<b>¡Ubicaste todos los números!</b>' : 'Ubica en el plano el número <div class="formula" style="font-size:1.6rem">'+esc(e.puntos[j].z)+'</div>Toca la intersección correcta.')+'</div><div class="ag-fb" aria-live="polite">'+(msg||'')+'</div><p><span class="puntaje">Ubicados: '+Object.keys(st.ok).length+' de '+e.puntos.length+'</span> <button type="button" class="btn btn-ghost" data-rein="1">Reiniciar</button></p></div></div>';
+    $$('.ag-p', c).forEach(function(p){ p.addEventListener('click', function(){
+      var j = actual(); if(j < 0) return; var pt = e.puntos[j], x = +p.getAttribute('data-x'), y = +p.getAttribute('data-y');
+      if(x === pt.x && y === pt.y){ st.ok[j] = 1; guardar(); pintar(fbHTML(true, '<b>Correcto.</b> '+esc(pt.e))); if(actual() < 0 && !S.estaciones[i+1]){ marcar(i+1); toast('¡Plano completo! Estación '+(i+1)+' completada.'); } }
+      else pintar(fbHTML(false, 'Tocaste el punto ('+x+', '+y+'), que corresponde a '+x+(y<0?' − ':' + ')+Math.abs(y)+'i. Recuerda: la parte real va en el eje horizontal y la imaginaria en el vertical.'));
+    }); });
+    $('[data-rein]', c).addEventListener('click', function(){ st.ok = {}; guardar(); pintar(); });
+  }
+  pintar();
+};
+
+/* División sintética guiada (regla de Ruffini) */
+INTER.ruffini = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}};
+  function sig(v){ return v < 0 ? '−'+Math.abs(v) : String(v); }
+  c.innerHTML = e.divisiones.map(function(d,j){
+    var n = d.coef.length;
+    var h = '<div class="reto-n" id="rf-'+i+'-'+j+'"><div style="font-weight:700">'+(j+1)+'. Divide <span class="mx">'+esc(d.p)+'</span> entre <span class="mx">'+esc(d.div)+'</span></div><div style="overflow-x:auto"><table class="tv rf"><tbody>';
+    h += '<tr><td class="tv-dado" style="border-right:3px solid #1B2A4A">'+sig(d.a)+'</td>' + d.coef.map(function(v){ return '<td class="tv-dado">'+sig(v)+'</td>'; }).join('') + '</tr>';
+    h += '<tr><td style="border-right:3px solid #1B2A4A"></td><td></td>' + d.coef.slice(1).map(function(_,k){ return '<td><input class="rf-in" data-f="m" data-k="'+(k+1)+'" inputmode="decimal" aria-label="Producto de la columna '+(k+2)+'"></td>'; }).join('') + '</tr>';
+    h += '<tr style="border-top:3px solid #1B2A4A"><td style="border-right:3px solid #1B2A4A"></td>' + d.coef.map(function(_,k){ return '<td><input class="rf-in'+(k===n-1?' rf-res':'')+'" data-f="s" data-k="'+k+'" inputmode="decimal" aria-label="'+(k===n-1?'Residuo':'Coeficiente '+(k+1)+' del cociente')+'"></td>'; }).join('') + '</tr></tbody></table></div>';
+    return h + '<p style="margin:6px 0"><button type="button" class="btn btn-blue">Comprobar</button></p><div class="rn-fb" aria-live="polite"></div></div>';
+  }).join('') + '<p><span class="puntaje" id="rf-cont-'+i+'"></span></p>';
+  function cont(){ var n = Object.keys(st.ok).length; $('#rf-cont-'+i).textContent = 'Divisiones correctas: '+n+' de '+e.divisiones.length; if(n === e.divisiones.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Divisiones completas! Estación '+(i+1)+' completada.'); } }
+  e.divisiones.forEach(function(d,j){
+    var box = $('#rf-'+i+'-'+j), ins = $$('.rf-in', box), fb = $('.rn-fb', box), b = $('button', box), s = [d.coef[0]], m = [null];
+    for(var k=1;k<d.coef.length;k++){ m[k] = s[k-1]*d.a; s[k] = d.coef[k] + m[k]; }
+    function key(x){ return j+'_'+x.getAttribute('data-f')+x.getAttribute('data-k'); }
+    ins.forEach(function(x){ x.value = st.r[key(x)] || ''; x.addEventListener('input', function(){ st.r[key(x)] = x.value; x.classList.remove('egv-err'); guardar(); }); if(st.ok[j]) x.disabled = true; });
+    if(st.ok[j]){ b.disabled = true; fb.innerHTML = fbHTML(true, '<b>Correcto.</b> '+d.e); }
+    b.addEventListener('click', function(){
+      var mal = 0, vac = 0;
+      ins.forEach(function(x){ var v = numVal(x.value), k = +x.getAttribute('data-k'), want = x.getAttribute('data-f') === 'm' ? m[k] : s[k]; if(isNaN(v)){ vac++; x.classList.add('egv-err'); } else if(Math.abs(v-want) > 1e-9){ mal++; x.classList.add('egv-err'); } else x.classList.remove('egv-err'); });
+      if(vac){ fb.innerHTML = fbHTML(false, 'Completa todas las casillas. Faltan '+vac+'.'); return; }
+      if(mal){ fb.innerHTML = fbHTML(false, mal+' casilla(s) con error, marcadas en rojo. Recuerda: baja el primer coeficiente, multiplícalo por '+sig(d.a)+' y súmalo al siguiente.'); return; }
+      st.ok[j] = 1; guardar(); ins.forEach(function(x){ x.disabled = true; }); b.disabled = true; fb.innerHTML = fbHTML(true, '<b>Correcto.</b> '+d.e); cont();
+    });
+  });
+  cont();
+};
+
+/* Explorador de gráficas: lineal, cuadrática, forma vértice y exponencial */
+function fmtN(v){ if(!isFinite(v)) return '—'; var r = Math.round(v*100)/100; if(Object.is(r,-0)) r = 0; var s = String(Math.abs(r)).replace('.', ','); return (r < 0 ? '−' : '') + s; }
+function sgnT(v, t){ if(Math.abs(v) < 1e-9) return ''; return (v < 0 ? ' − ' : ' + ') + (Math.abs(v) === 1 && t ? '' : fmtN(Math.abs(v))) + (t||''); }
+function coefT(v, t){ if(Math.abs(v) < 1e-9) return ''; return (v === -1 ? '−' : v === 1 ? '' : fmtN(v)) + t; }
+var GF = {
+  lineal: {ps:{m:'Pendiente m', b:'Ordenada al origen b'}, f:function(p){ return function(x){ return p.m*x + p.b; }; },
+    expr:function(p){ var a = coefT(p.m,'x'); return 'y = ' + (a ? a + sgnT(p.b) : fmtN(p.b)); },
+    info:function(p){ var cx = Math.abs(p.m) < 1e-9 ? (Math.abs(p.b) < 1e-9 ? 'toda la recta está sobre el eje x' : 'no corta al eje x') : '('+fmtN(-p.b/p.m)+', 0)';
+      return [['Pendiente', fmtN(p.m)], ['Corte con el eje y', '(0, '+fmtN(p.b)+')'], ['Corte con el eje x', cx], ['Comportamiento', p.m > 0 ? 'creciente' : p.m < 0 ? 'decreciente' : 'constante'], ['Dominio y rango', Math.abs(p.m) < 1e-9 ? 'ℝ y {'+fmtN(p.b)+'}' : 'ℝ y ℝ']]; } },
+  cuadratica: {ps:{a:'Coeficiente a', b:'Coeficiente b', c:'Coeficiente c'}, f:function(p){ return function(x){ return p.a*x*x + p.b*x + p.c; }; },
+    expr:function(p){ if(Math.abs(p.a) < 1e-9) return 'Con a = 0 no es cuadrática'; return 'y = ' + coefT(p.a,'x²') + sgnT(p.b,'x') + sgnT(p.c); },
+    info:function(p){ if(Math.abs(p.a) < 1e-9) return [['Atención', 'si a = 0 la ecuación es lineal']];
+      var d = p.b*p.b - 4*p.a*p.c, h = -p.b/(2*p.a), k = p.a*h*h + p.b*h + p.c, r;
+      if(d > 1e-9) r = 'dos reales: x = ' + fmtN(Math.min((-p.b - Math.sqrt(d))/(2*p.a), (-p.b + Math.sqrt(d))/(2*p.a))) + ' y x = ' + fmtN(Math.max((-p.b - Math.sqrt(d))/(2*p.a), (-p.b + Math.sqrt(d))/(2*p.a)));
+      else if(d > -1e-9) r = 'una real doble: x = ' + fmtN(h);
+      else r = 'dos complejas: x = ' + fmtN(h) + ' ± ' + fmtN(Math.abs(Math.sqrt(-d)/(2*p.a))) + 'i';
+      return [['Discriminante Δ = b² − 4ac', fmtN(d)], ['Raíces', r], ['Vértice', '('+fmtN(h)+', '+fmtN(k)+')'], ['Eje de simetría', 'x = '+fmtN(h)], ['Concavidad', p.a > 0 ? 'hacia arriba: tiene mínimo' : 'hacia abajo: tiene máximo']]; } },
+  vertice: {ps:{a:'Apertura a', h:'Traslación horizontal h', k:'Traslación vertical k'}, ref:function(x){ return x*x; }, f:function(p){ return function(x){ return p.a*(x-p.h)*(x-p.h) + p.k; }; },
+    expr:function(p){ if(Math.abs(p.a) < 1e-9) return 'Con a = 0 no es una parábola'; var x = Math.abs(p.h) < 1e-9 ? 'x²' : '(x' + (p.h > 0 ? ' − ' : ' + ') + fmtN(Math.abs(p.h)) + ')²'; return 'y = ' + coefT(p.a, x) + sgnT(p.k); },
+    info:function(p){ if(Math.abs(p.a) < 1e-9) return [['Atención', 'si a = 0 la gráfica es una recta horizontal']];
+      var t = []; if(p.h) t.push(fmtN(Math.abs(p.h)) + (p.h > 0 ? ' a la derecha' : ' a la izquierda')); if(p.k) t.push(fmtN(Math.abs(p.k)) + (p.k > 0 ? ' hacia arriba' : ' hacia abajo'));
+      var f = Math.abs(p.a) > 1 ? 'más estrecha que y = x²' : Math.abs(p.a) < 1 ? 'más ancha que y = x²' : 'igual de abierta que y = x²';
+      return [['Vértice', '('+fmtN(p.h)+', '+fmtN(p.k)+')'], ['Eje de simetría', 'x = '+fmtN(p.h)], ['Traslación desde y = x²', t.length ? t.join(' y ') : 'ninguna'], ['Forma', f + (p.a < 0 ? ', reflejada: abre hacia abajo' : ', abre hacia arriba')], ['Rango', p.a > 0 ? 'y ≥ '+fmtN(p.k) : 'y ≤ '+fmtN(p.k)]]; } },
+  exponencial: {ps:{a:'Valor inicial a', b:'Base b'}, f:function(p){ return function(x){ return p.a*Math.pow(p.b, x); }; },
+    expr:function(p){ return 'y = ' + (p.a === 1 ? '' : fmtN(p.a) + ' · ') + fmtN(p.b) + 'ˣ'; },
+    info:function(p){ var cr = p.b === 1 ? 'constante' : ((p.b > 1) === (p.a > 0) ? 'creciente' : 'decreciente');
+      var r = [['Corte con el eje y', '(0, '+fmtN(p.a)+')'], ['Asíntota horizontal', 'y = 0'], ['Comportamiento', cr + (p.b > 1 ? ': crecimiento exponencial' : p.b < 1 ? ': decaimiento exponencial' : '')], ['Valor en x = 1', fmtN(p.a*p.b)]];
+      if(p.a === 1 && p.b !== 1) r.push(['Inversa, en naranja punteado', 'y = log', fmtN(p.b)]);
+      return r; } }
+};
+INTER.grafica = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}}, M = GF[e.modelo], V = e.ventana || [-10, 10, -10, 10], W = 360, H = 360;
+  var nombres = Object.keys(M.ps);
+  function X(x){ return (x - V[0]) / (V[1] - V[0]) * W; } function Y(y){ return H - (y - V[2]) / (V[3] - V[2]) * H; }
+  function curva(f, col, dash){ var pts = [], seg = [], n = 300; for(var k=0;k<=n;k++){ var x = V[0] + (V[1]-V[0])*k/n, y = f(x); if(isFinite(y) && y > V[2]-50 && y < V[3]+50) pts.push(X(x).toFixed(1)+','+Y(y).toFixed(1)); else if(pts.length){ seg.push(pts); pts = []; } } if(pts.length) seg.push(pts);
+    return seg.map(function(s){ return '<polyline points="'+s.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+(dash?2:3)+'"'+(dash?' stroke-dasharray="6 5"':'')+'/>'; }).join(''); }
+  function svg(p){
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:420px;display:block;margin:0 auto;background:#fff;border:1px solid #D7DCE5;border-radius:12px" role="img" aria-label="Gráfica de '+esc(M.expr(p))+'"><defs><clipPath id="gf-clip-'+i+'"><rect width="'+W+'" height="'+H+'"/></clipPath></defs><g clip-path="url(#gf-clip-'+i+')">';
+    var paso = (V[1]-V[0]) > 24 ? 5 : 1;
+    if(M.xticks) M.xticks.forEach(function(tk){ if(tk[0] > V[0] && tk[0] < V[1]) s += '<line x1="'+X(tk[0])+'" y1="0" x2="'+X(tk[0])+'" y2="'+H+'" stroke="#EEF1F6"/><text x="'+X(tk[0])+'" y="'+Math.min(H-3, Math.max(12, Y(0)+13))+'" font-size="10" text-anchor="middle" fill="#6B7280">'+tk[1]+'</text>'; });
+    s += '<line x1="'+X(0)+'" y1="0" x2="'+X(0)+'" y2="'+H+'" stroke="#1B2A4A" stroke-width="1.6"/>';
+    if(!M.xticks) for(var x=Math.ceil(V[0]/paso)*paso; x<=V[1]; x+=paso) s += '<line x1="'+X(x)+'" y1="0" x2="'+X(x)+'" y2="'+H+'" stroke="'+(x===0?'#1B2A4A':'#EEF1F6')+'" stroke-width="'+(x===0?1.6:1)+'"/>';
+    for(var y=Math.ceil(V[2]/paso)*paso; y<=V[3]; y+=paso) s += '<line x1="0" y1="'+Y(y)+'" x2="'+W+'" y2="'+Y(y)+'" stroke="'+(y===0?'#1B2A4A':'#EEF1F6')+'" stroke-width="'+(y===0?1.6:1)+'"/>';
+    var et = paso * ((V[1]-V[0]) > 12 && paso === 1 ? 2 : 1);
+    if(!M.xticks) for(var x2=Math.floor(V[0]/et)*et+et; x2<V[1]; x2+=et) if(x2) s += '<text x="'+X(x2)+'" y="'+Math.min(H-3, Math.max(12, Y(0)+13))+'" font-size="10" text-anchor="middle" fill="#6B7280">'+fmtN(x2)+'</text>';
+    for(var y2=Math.floor(V[2]/et)*et+et; y2<V[3]; y2+=et) if(y2) s += '<text x="'+Math.min(W-3, Math.max(3, X(0)-4))+'" y="'+(Y(y2)+4)+'" font-size="10" text-anchor="'+(X(0)-4 < 20 ? 'start' : 'end')+'" fill="#6B7280">'+fmtN(y2)+'</text>';
+    if(M.ref) s += curva(M.ref, '#9CA3AF', true);
+    if(M.dibujo) s += M.dibujo(p, X, Y, W/(V[1]-V[0]), W);
+    if(e.modelo === 'exponencial' && p.a === 1 && p.b !== 1 && p.b > 0){ s += curva(function(x){ return x; }, '#D1D5DB', true) + curva(function(x){ return x > 0 ? Math.log(x)/Math.log(p.b) : NaN; }, '#F57C00', true); }
+    if(M.expr(p).indexOf('no es') < 0) s += curva(M.f(p), '#2563EB');
+    return s + '</g></svg>';
+  }
+  var ctr = nombres.map(function(n){ var r = e.params[n]; return rango('gf-'+i+'-'+n, M.ps[n], r[0], r[1], r[2], r[3]); }).join('');
+  c.innerHTML = (e.instruccion ? '<p>'+e.instruccion+'</p>' : '') + '<div class="calc"><div>' + ctr + '<div class="formula" id="gf-ex-'+i+'"></div><div class="resultado" id="gf-in-'+i+'"></div></div><div id="gf-sv-'+i+'"></div></div>' +
+    (e.items && e.items.length ? '<h4 style="margin-top:16px">Retos con el explorador</h4>' + retosHTML(e.items, i, 'gf') + '<p><span class="puntaje" id="gf-cont-'+i+'"></span></p>' : '');
+  function leer(){ var p = {}; nombres.forEach(function(n){ var x = $('#gf-'+i+'-'+n, c); p[n] = +x.value; $('#gf-'+i+'-'+n+'-o', c).textContent = fmtN(+x.value); }); return p; }
+  function calc(){ var p = leer(); $('#gf-ex-'+i, c).textContent = M.expr(p); $('#gf-sv-'+i, c).innerHTML = svg(p);
+    $('#gf-in-'+i, c).innerHTML = M.info(p).map(function(r){ return r.length === 3 ? '<div>'+esc(r[0])+': <b>'+esc(r[1])+'<sub>'+esc(r[2])+'</sub> x</b></div>' : '<div>'+esc(r[0])+': <b>'+esc(r[1])+'</b></div>'; }).join(''); }
+  $$('input[type=range]', c).forEach(function(x){ x.addEventListener('input', calc); });
+  function cont(){ if(!e.items) return; var n = Object.keys(st.ok).length; $('#gf-cont-'+i).textContent = 'Retos resueltos: '+n+' de '+e.items.length; if(n === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Retos del explorador resueltos! Estación '+(i+1)+' completada.'); } }
+  if(e.items) retosActivar(e.items, i, 'gf', st, cont); calc(); cont();
+};
+
+/* Modelos trigonométricos y cónicas para el explorador */
+function trigModelo(nom, fn){ return {ps:{a:'Amplitud a', b:'Frecuencia b', d:'Desplazamiento vertical d'}, ref: fn, xticks: [[Math.PI/2,'π/2'],[Math.PI,'π'],[3*Math.PI/2,'3π/2'],[2*Math.PI,'2π']],
+  f:function(p){ return function(x){ return p.a*fn(p.b*x) + p.d; }; },
+  expr:function(p){ if(Math.abs(p.a) < 1e-9 || Math.abs(p.b) < 1e-9) return 'Con a = 0 o b = 0 no es una onda'; return 'y = ' + (p.a === 1 ? '' : p.a === -1 ? '−' : fmtN(p.a) + ' ') + nom + (p.b === 1 ? '' : fmtN(p.b)) + 'x' + sgnT(p.d); },
+  info:function(p){ if(Math.abs(p.a) < 1e-9 || Math.abs(p.b) < 1e-9) return [['Atención', 'con a = 0 o b = 0 la gráfica es una recta horizontal']];
+    var per = 360/Math.abs(p.b);
+    return [['Amplitud', fmtN(Math.abs(p.a))], ['Período', fmtN(per) + '°, es decir ' + fmtN(2*Math.PI/Math.abs(p.b)) + ' rad'], ['Valor máximo', fmtN(p.d + Math.abs(p.a))], ['Valor mínimo', fmtN(p.d - Math.abs(p.a))], ['Eje de la onda', 'y = ' + fmtN(p.d)]]; } }; }
+GF.seno = trigModelo('sen ', Math.sin);
+GF.coseno = trigModelo('cos ', Math.cos);
+GF.circunferencia = {ps:{h:'Centro: h', k:'Centro: k', r:'Radio r'}, f:function(){ return function(){ return NaN; }; },
+  expr:function(p){ if(p.r <= 0) return 'Con r = 0 no es una circunferencia'; var t = function(v, l){ return Math.abs(v) < 1e-9 ? l+'²' : '('+l+(v > 0 ? ' − ' : ' + ')+fmtN(Math.abs(v))+')²'; }; return t(p.h, 'x') + ' + ' + t(p.k, 'y') + ' = ' + fmtN(p.r*p.r); },
+  dibujo:function(p, X, Y, esc){ if(p.r <= 0) return ''; return '<circle cx="'+X(p.h)+'" cy="'+Y(p.k)+'" r="'+(p.r*esc)+'" fill="none" stroke="#2563EB" stroke-width="3"/><circle cx="'+X(p.h)+'" cy="'+Y(p.k)+'" r="4" fill="#F57C00"/><line x1="'+X(p.h)+'" y1="'+Y(p.k)+'" x2="'+X(p.h+p.r)+'" y2="'+Y(p.k)+'" stroke="#F57C00" stroke-width="2" stroke-dasharray="5 4"/>'; },
+  info:function(p){ if(p.r <= 0) return [['Atención', 'el radio debe ser positivo']]; var D = -2*p.h, E = -2*p.k, F = p.h*p.h + p.k*p.k - p.r*p.r;
+    return [['Centro, en naranja', '('+fmtN(p.h)+', '+fmtN(p.k)+')'], ['Radio', fmtN(p.r)], ['Diámetro', fmtN(2*p.r)], ['Forma general', 'x² + y²' + sgnT(D, 'x') + sgnT(E, 'y') + sgnT(F) + ' = 0']]; } };
+GF.parabolaC = {ps:{h:'Vértice: h', k:'Vértice: k', p:'Parámetro p'}, f:function(p){ return function(x){ return (x-p.h)*(x-p.h)/(4*p.p) + p.k; }; },
+  expr:function(p){ if(Math.abs(p.p) < 1e-9) return 'Con p = 0 no es una parábola'; var t = Math.abs(p.h) < 1e-9 ? 'x²' : '(x'+(p.h > 0 ? ' − ' : ' + ')+fmtN(Math.abs(p.h))+')²'; var u = Math.abs(p.k) < 1e-9 ? 'y' : '(y'+(p.k > 0 ? ' − ' : ' + ')+fmtN(Math.abs(p.k))+')'; return t + ' = ' + fmtN(4*p.p) + u; },
+  dibujo:function(p, X, Y, esc, W){ if(Math.abs(p.p) < 1e-9) return ''; return '<line x1="0" y1="'+Y(p.k-p.p)+'" x2="'+W+'" y2="'+Y(p.k-p.p)+'" stroke="#F57C00" stroke-width="2" stroke-dasharray="6 5"/><circle cx="'+X(p.h)+'" cy="'+Y(p.k+p.p)+'" r="5" fill="#F57C00"/><circle cx="'+X(p.h)+'" cy="'+Y(p.k)+'" r="4" fill="#1B2A4A"/>'; },
+  info:function(p){ if(Math.abs(p.p) < 1e-9) return [['Atención', 'si p = 0 no hay parábola']];
+    return [['Vértice', '('+fmtN(p.h)+', '+fmtN(p.k)+')'], ['Foco, punto naranja', '('+fmtN(p.h)+', '+fmtN(p.k+p.p)+')'], ['Directriz, línea naranja', 'y = '+fmtN(p.k-p.p)], ['Lado recto', fmtN(Math.abs(4*p.p))], ['Abre hacia', p.p > 0 ? 'arriba' : 'abajo']]; } };
+
+GF.segmento = {ps:{x1:'Punto A: x', y1:'Punto A: y', x2:'Punto B: x', y2:'Punto B: y'}, f:function(){ return function(){ return NaN; }; },
+  expr:function(p){ return 'A = (' + fmtN(p.x1) + '; ' + fmtN(p.y1) + ')   B = (' + fmtN(p.x2) + '; ' + fmtN(p.y2) + ')'; },
+  dibujo:function(p, X, Y){ var mx = (p.x1+p.x2)/2, my = (p.y1+p.y2)/2;
+    return '<line x1="'+X(p.x1)+'" y1="'+Y(p.y1)+'" x2="'+X(p.x2)+'" y2="'+Y(p.y1)+'" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="5 4"/><line x1="'+X(p.x2)+'" y1="'+Y(p.y1)+'" x2="'+X(p.x2)+'" y2="'+Y(p.y2)+'" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="5 4"/>' +
+      '<line x1="'+X(p.x1)+'" y1="'+Y(p.y1)+'" x2="'+X(p.x2)+'" y2="'+Y(p.y2)+'" stroke="#2563EB" stroke-width="3"/>' +
+      '<circle cx="'+X(p.x1)+'" cy="'+Y(p.y1)+'" r="6" fill="#1B2A4A"/><text x="'+(X(p.x1)+8)+'" y="'+(Y(p.y1)-8)+'" font-size="13" font-weight="700" fill="#1B2A4A">A</text>' +
+      '<circle cx="'+X(p.x2)+'" cy="'+Y(p.y2)+'" r="6" fill="#1B2A4A"/><text x="'+(X(p.x2)+8)+'" y="'+(Y(p.y2)-8)+'" font-size="13" font-weight="700" fill="#1B2A4A">B</text>' +
+      '<circle cx="'+X(mx)+'" cy="'+Y(my)+'" r="5" fill="#F57C00"/><text x="'+(X(mx)+8)+'" y="'+(Y(my)+16)+'" font-size="12" font-weight="700" fill="#F57C00">M</text>'; },
+  info:function(p){ var dx = p.x2-p.x1, dy = p.y2-p.y1, d = Math.sqrt(dx*dx+dy*dy);
+    if(d < 1e-9) return [['Atención', 'A y B son el mismo punto']];
+    var m = Math.abs(dx) < 1e-9 ? null : dy/dx, ang = m === null ? 90 : Math.atan(m)*180/Math.PI; if(ang < 0) ang += 180;
+    return [['Δx y Δy, catetos grises', fmtN(dx) + ' y ' + fmtN(dy)], ['Distancia AB', '√(' + fmtN(dx*dx) + ' + ' + fmtN(dy*dy) + ') ' + (Math.abs(d - Math.round(d)) < 1e-9 ? '=' : '≈') + ' ' + fmtN(d)], ['Punto medio M, naranja', '(' + fmtN((p.x1+p.x2)/2) + '; ' + fmtN((p.y1+p.y2)/2) + ')'], ['Pendiente', m === null ? 'no definida: recta vertical' : fmtN(m)], ['Ángulo de inclinación', fmtN(ang) + '°']]; } };
+GF.dosrectas = {ps:{m1:'Recta azul: pendiente', b1:'Recta azul: ordenada', m2:'Recta naranja: pendiente', b2:'Recta naranja: ordenada'}, f:function(p){ return function(x){ return p.m1*x + p.b1; }; },
+  expr:function(p){ var e = function(m, b){ var a = coefT(m, 'x'); return 'y = ' + (a ? a + sgnT(b) : fmtN(b)); }; return e(p.m1, p.b1) + '   y   ' + e(p.m2, p.b2); },
+  dibujo:function(p, X, Y, esc, W){ var x0 = -100, x1 = 100; return '<line x1="'+X(x0)+'" y1="'+Y(p.m2*x0+p.b2)+'" x2="'+X(x1)+'" y2="'+Y(p.m2*x1+p.b2)+'" stroke="#F57C00" stroke-width="3"/>' +
+    (Math.abs(p.m1 - p.m2) > 1e-9 ? (function(){ var xi = (p.b2-p.b1)/(p.m1-p.m2), yi = p.m1*xi+p.b1; return '<circle cx="'+X(xi)+'" cy="'+Y(yi)+'" r="5" fill="#1B2A4A"/>'; })() : ''); },
+  info:function(p){ var ent = function(v){ return Math.abs(v - Math.round(v)) < 1e-9; };
+    var gen = function(m, b){ var k = ent(m) && ent(b) ? 1 : 2, A = k*m, B = -k, C = k*b; if(A < 0){ A = -A; B = -B; C = -C; }
+      var s = Math.abs(A) > 1e-9 ? coefT(A, 'x') + sgnT(B, 'y') : coefT(B, 'y'); return s + sgnT(C) + ' = 0'; };
+    var r = [['Forma general, recta azul', gen(p.m1, p.b1)]];
+    if(Math.abs(p.m1 - p.m2) < 1e-9){ r.push(['Relación', Math.abs(p.b1 - p.b2) < 1e-9 ? 'son la misma recta' : 'paralelas: misma pendiente']);
+      if(Math.abs(p.b1 - p.b2) > 1e-9) r.push(['Distancia entre ellas', fmtN(Math.abs(p.b2 - p.b1)/Math.sqrt(1 + p.m1*p.m1))]); return r; }
+    var xi = (p.b2-p.b1)/(p.m1-p.m2), yi = p.m1*xi+p.b1;
+    r.push(['Relación', Math.abs(p.m1*p.m2 + 1) < 1e-9 ? 'perpendiculares: producto de pendientes −1' : 'secantes']);
+    r.push(['Punto de corte, en azul oscuro', '(' + fmtN(xi) + '; ' + fmtN(yi) + ')']);
+    var t = Math.abs((p.m2 - p.m1)/(1 + p.m1*p.m2)); r.push(['Ángulo entre las rectas', Math.abs(1 + p.m1*p.m2) < 1e-9 ? '90°' : fmtN(Math.atan(t)*180/Math.PI) + '°']);
+    return r; } };
+/* Círculo unitario */
+var TRIG_EX = {0:['0','1','0'], 30:['1/2','√3/2','√3/3'], 45:['√2/2','√2/2','1'], 60:['√3/2','1/2','√3'], 90:['1','0','no definida']};
+function radTxt(g){ if(g === 0) return '0'; var m = function(a, b){ return b ? m(b, a % b) : a; }, d = m(g, 180), n = g/d, q = 180/d; return (n === 1 ? '' : n) + 'π' + (q === 1 ? '' : '/' + q); }
+INTER.circulo = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}};
+  c.innerHTML = (e.instruccion ? '<p>'+e.instruccion+'</p>' : '') + '<div class="calc"><div>' + rango('cu-'+i, 'Ángulo θ en grados', 0, 360, e.paso || 15, e.inicial || 30) +
+    '<div class="resultado" id="cu-in-'+i+'"></div></div><div><div id="cu-sv-'+i+'"></div><div id="cu-on-'+i+'" style="margin-top:10px"></div></div></div>' +
+    (e.items && e.items.length ? '<h4 style="margin-top:16px">Retos con el círculo unitario</h4>' + retosHTML(e.items, i, 'cu') + '<p><span class="puntaje" id="cu-cont-'+i+'"></span></p>' : '');
+  function calc(){
+    var g = +$('#cu-'+i, c).value; $('#cu-'+i+'-o', c).textContent = g + '°';
+    var r = g*Math.PI/180, co = Math.cos(r), se = Math.sin(r), R = 130, cx = 170, cy = 170;
+    var X = function(x){ return cx + x*R; }, Y = function(y){ return cy - y*R; };
+    var s = '<svg viewBox="0 0 340 340" style="width:100%;max-width:340px;display:block;margin:0 auto;background:#fff;border:1px solid #D7DCE5;border-radius:12px" role="img" aria-label="Círculo unitario con un ángulo de '+g+' grados">';
+    s += '<line x1="10" y1="'+cy+'" x2="330" y2="'+cy+'" stroke="#1B2A4A" stroke-width="1.4"/><line x1="'+cx+'" y1="10" x2="'+cx+'" y2="330" stroke="#1B2A4A" stroke-width="1.4"/>';
+    s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#9CA3AF" stroke-width="2"/>';
+    [['1',X(1)+4,cy+14],['−1',X(-1)-14,cy+14],['1',cx+6,Y(1)+4],['−1',cx+6,Y(-1)+12]].forEach(function(t){ s += '<text x="'+t[1]+'" y="'+t[2]+'" font-size="11" fill="#6B7280">'+t[0]+'</text>'; });
+    var large = g > 180 ? 1 : 0, ar = 28;
+    if(g > 0 && g < 360) s += '<path d="M '+(cx+ar)+' '+cy+' A '+ar+' '+ar+' 0 '+large+' 0 '+(cx+ar*co)+' '+(cy-ar*se)+'" fill="none" stroke="#1B2A4A" stroke-width="2"/>';
+    s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+X(co)+'" y2="'+Y(se)+'" stroke="#1B2A4A" stroke-width="2"/>';
+    s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+X(co)+'" y2="'+cy+'" stroke="#2563EB" stroke-width="5"/>';
+    s += '<line x1="'+X(co)+'" y1="'+cy+'" x2="'+X(co)+'" y2="'+Y(se)+'" stroke="#F57C00" stroke-width="5"/>';
+    s += '<circle cx="'+X(co)+'" cy="'+Y(se)+'" r="7" fill="#1B2A4A"/></svg>';
+    $('#cu-sv-'+i, c).innerHTML = s;
+    /* onda seno */
+    var w = 340, h = 150, ox = 20, sx = (w-48)/360, sy = 55, oy = h/2, pts = [];
+    for(var k = 0; k <= 360; k += 3) pts.push((ox + k*sx).toFixed(1)+','+(oy - Math.sin(k*Math.PI/180)*sy).toFixed(1));
+    var o = '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;max-width:340px;display:block;margin:0 auto;background:#fff;border:1px solid #D7DCE5;border-radius:12px" role="img" aria-label="Onda seno hasta '+g+' grados">';
+    o += '<line x1="'+ox+'" y1="'+oy+'" x2="'+(w-6)+'" y2="'+oy+'" stroke="#1B2A4A"/><line x1="'+ox+'" y1="8" x2="'+ox+'" y2="'+(h-8)+'" stroke="#1B2A4A"/>';
+    [90,180,270,360].forEach(function(k){ o += '<text x="'+(ox+k*sx)+'" y="'+(oy+14)+'" font-size="10" text-anchor="middle" fill="#6B7280">'+k+'°</text>'; });
+    o += '<polyline points="'+pts.join(' ')+'" fill="none" stroke="#D1D5DB" stroke-width="2"/>';
+    o += '<polyline points="'+pts.slice(0, Math.floor(g/3)+1).join(' ')+'" fill="none" stroke="#F57C00" stroke-width="3"/>';
+    o += '<circle cx="'+(ox+g*sx)+'" cy="'+(oy - se*sy)+'" r="5" fill="#F57C00"/></svg><p style="font-size:13px;color:#4B5563;margin:6px 0 0;text-align:center">La altura del punto, en naranja, dibuja la onda y = sen θ.</p>';
+    $('#cu-on-'+i, c).innerHTML = o;
+    var ref = g % 360, q = ref === 0 || ref === 90 || ref === 180 || ref === 270 ? 'Sobre un eje' : 'Cuadrante ' + ['I','II','III','IV'][Math.floor(ref/90)];
+    var rf = ref <= 90 ? ref : ref <= 180 ? 180-ref : ref <= 270 ? ref-180 : 360-ref, ex = TRIG_EX[rf];
+    var sg = function(v){ return v < -1e-9 ? '−' : ''; };
+    var senT = ex ? (Math.abs(se) < 1e-9 ? '0' : sg(se)+ex[0]) : fmtN4(se), cosT = ex ? (Math.abs(co) < 1e-9 ? '0' : sg(co)+ex[1]) : fmtN4(co);
+    var tanT = Math.abs(co) < 1e-9 ? 'no definida' : ex ? (Math.abs(se) < 1e-9 ? '0' : sg(se/co)+ex[2]) : fmtN4(se/co);
+    $('#cu-in-'+i, c).innerHTML = '<div>Ángulo: <b>'+g+'° = '+radTxt(g)+' rad</b></div><div>Ubicación: <b>'+q+'</b></div><div>Ángulo de referencia: <b>'+rf+'°</b></div>' +
+      '<div><span style="color:#2563EB">■</span> cos θ: <b>'+cosT+'</b></div><div><span style="color:#F57C00">■</span> sen θ: <b>'+senT+'</b></div><div>tan θ: <b>'+tanT+'</b></div><div>Punto: <b>('+fmtN4(co)+'; '+fmtN4(se)+')</b></div>';
+  }
+  $('#cu-'+i, c).addEventListener('input', calc);
+  function cont(){ if(!e.items) return; var n = Object.keys(st.ok).length; $('#cu-cont-'+i).textContent = 'Retos resueltos: '+n+' de '+e.items.length; if(n === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Retos del círculo unitario resueltos! Estación '+(i+1)+' completada.'); } }
+  if(e.items) retosActivar(e.items, i, 'cu', st, cont); calc(); cont();
+};
+function fmtN4(v){ var r = Math.round(v*10000)/10000; if(Object.is(r,-0)) r = 0; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); }
+
+/* Histograma, polígono y ojiva */
+var SVGST = 'width:100%;display:block;margin:0 auto;background:#fff;border:1px solid #D7DCE5;border-radius:12px';
+INTER.histo = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}};
+  var K = e.clases.length, mx = e.max || 20;
+  var ctr = e.clases.map(function(cl, k){ return rango('hs-'+i+'-'+k, 'Frecuencia de ' + cl, 0, mx, 1, (e.frec||[])[k] || 0); }).join('');
+  c.innerHTML = (e.instruccion ? '<p>'+e.instruccion+'</p>' : '') + '<div class="calc"><div>' + ctr + '<div class="resultado" id="hi-in-'+i+'"></div></div>' +
+    '<div><div id="hi-sv-'+i+'"></div><div id="hi-oj-'+i+'" style="margin-top:10px"></div></div></div>' +
+    '<div style="overflow-x:auto;margin-top:12px"><table class="tv" id="hi-tb-'+i+'"></table></div>' +
+    (e.items && e.items.length ? '<h4 style="margin-top:16px">Retos con la tabla y los gráficos</h4>' + retosHTML(e.items, i, 'hi') + '<p><span class="puntaje" id="hi-cont-'+i+'"></span></p>' : '');
+  function calc(){
+    var f = e.clases.map(function(_, k){ var el = $('#hs-'+i+'-'+k, c); $('#hs-'+i+'-'+k+'-o', c).textContent = el.value; return +el.value; });
+    var n = f.reduce(function(a, b){ return a + b; }, 0), F = [], acc = 0; f.forEach(function(v){ acc += v; F.push(acc); });
+    var W = 340, H = 210, ox = 34, oy = H - 34, bw = (W - ox - 14) / (K + 2), top = Math.max(1, Math.max.apply(null, f));
+    var esc_y = (oy - 16) / top, s = '<svg viewBox="0 0 '+W+' '+H+'" style="'+SVGST+';max-width:420px" role="img" aria-label="Histograma con polígono de frecuencias">';
+    s += '<line x1="'+ox+'" y1="'+oy+'" x2="'+(W-8)+'" y2="'+oy+'" stroke="#1B2A4A"/><line x1="'+ox+'" y1="10" x2="'+ox+'" y2="'+oy+'" stroke="#1B2A4A"/>';
+    var paso = top > 10 ? Math.ceil(top/5) : (top > 5 ? 2 : 1);
+    for(var t = 0; t <= top; t += paso){ s += '<line x1="'+(ox-3)+'" y1="'+(oy-t*esc_y)+'" x2="'+(W-8)+'" y2="'+(oy-t*esc_y)+'" stroke="#EEF1F6"/><text x="'+(ox-6)+'" y="'+(oy-t*esc_y+4)+'" font-size="10" text-anchor="end" fill="#6B7280">'+t+'</text>'; }
+    var pts = [(ox + bw*0.5)+','+oy];
+    f.forEach(function(v, k){ var x = ox + bw*(k+1); s += '<rect x="'+x+'" y="'+(oy - v*esc_y)+'" width="'+bw+'" height="'+(v*esc_y)+'" fill="#2563EB" fill-opacity=".75" stroke="#fff"/>';
+      s += '<text x="'+(x + bw/2)+'" y="'+(oy+13)+'" font-size="9" text-anchor="middle" fill="#4B5563">'+esc(e.clases[k])+'</text>'; pts.push((x + bw/2)+','+(oy - v*esc_y)); });
+    pts.push((ox + bw*(K+1.5))+','+oy);
+    s += '<polyline points="'+pts.join(' ')+'" fill="none" stroke="#F57C00" stroke-width="2.5"/>' + pts.map(function(p){ var q = p.split(','); return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#F57C00"/>'; }).join('');
+    s += '<text x="'+(W/2)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="#1B2A4A">'+esc(e.variable || 'Clases')+'</text></svg>';
+    s += '<p style="font-size:13px;color:#4B5563;margin:6px 0 0;text-align:center"><span style="color:#2563EB">■</span> Histograma · <span style="color:#F57C00">●</span> Polígono de frecuencias</p>';
+    $('#hi-sv-'+i, c).innerHTML = s;
+    /* ojiva */
+    var o = '<svg viewBox="0 0 '+W+' '+H+'" style="'+SVGST+';max-width:420px" role="img" aria-label="Ojiva de frecuencias acumuladas">', sy = (oy - 16) / Math.max(1, n), bo = (W - ox - 20) / K;
+    o += '<line x1="'+ox+'" y1="'+oy+'" x2="'+(W-8)+'" y2="'+oy+'" stroke="#1B2A4A"/><line x1="'+ox+'" y1="10" x2="'+ox+'" y2="'+oy+'" stroke="#1B2A4A"/>';
+    var pso = n > 10 ? Math.ceil(n/5) : (n > 5 ? 2 : 1);
+    for(var u = 0; u <= n; u += pso){ o += '<line x1="'+(ox-3)+'" y1="'+(oy-u*sy)+'" x2="'+(W-8)+'" y2="'+(oy-u*sy)+'" stroke="#EEF1F6"/><text x="'+(ox-6)+'" y="'+(oy-u*sy+4)+'" font-size="10" text-anchor="end" fill="#6B7280">'+u+'</text>'; }
+    var lim = e.limites || null, op = [(ox+6)+','+oy];
+    F.forEach(function(v, k){ op.push((ox + 6 + bo*(k+1))+','+(oy - v*sy)); });
+    if(lim) lim.forEach(function(l, k){ o += '<text x="'+(ox + 6 + bo*k)+'" y="'+(oy+13)+'" font-size="9" text-anchor="middle" fill="#4B5563">'+esc(l)+'</text>'; });
+    o += '<polyline points="'+op.join(' ')+'" fill="none" stroke="#1B2A4A" stroke-width="2.5"/>' + op.map(function(p){ var q = p.split(','); return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#1B2A4A"/>'; }).join('');
+    o += '</svg><p style="font-size:13px;color:#4B5563;margin:6px 0 0;text-align:center">Ojiva: frecuencia acumulada en cada límite superior.</p>';
+    $('#hi-oj-'+i, c).innerHTML = o;
+    var mxf = Math.max.apply(null, f), modal = f.map(function(v, k){ return v === mxf && v > 0 ? e.clases[k] : null; }).filter(Boolean);
+    $('#hi-in-'+i, c).innerHTML = '<div>Total de datos: <b class="big">n = '+n+'</b></div><div>Clase modal: <b>'+(modal.length ? modal.join(' y ') : '—')+'</b></div>';
+    var tb = '<thead><tr><th>Clase</th><th>Marca de clase</th><th>f</th><th>F</th><th>fr</th><th>%</th></tr></thead><tbody>';
+    f.forEach(function(v, k){ tb += '<tr><td>'+esc(e.clases[k])+'</td><td>'+(e.marcas ? fmtN(e.marcas[k]) : '—')+'</td><td>'+v+'</td><td>'+F[k]+'</td><td>'+(n ? fmtN4(v/n) : '—')+'</td><td>'+(n ? fmtN(100*v/n)+' %' : '—')+'</td></tr>'; });
+    tb += '<tr style="font-weight:700"><td>Total</td><td></td><td>'+n+'</td><td></td><td>'+(n ? '1' : '—')+'</td><td>'+(n ? '100 %' : '—')+'</td></tr></tbody>';
+    $('#hi-tb-'+i, c).innerHTML = tb;
+  }
+  $$('input[type=range]', c).forEach(function(r){ r.addEventListener('input', calc); });
+  function cont(){ if(!e.items) return; var n = Object.keys(st.ok).length; $('#hi-cont-'+i).textContent = 'Retos resueltos: '+n+' de '+e.items.length; if(n === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Retos de gráficos resueltos! Estación '+(i+1)+' completada.'); } }
+  if(e.items) retosActivar(e.items, i, 'hi', st, cont); calc(); cont();
+};
+
+/* Diagrama de caja y medidas */
+function estad(xs){
+  var a = xs.slice().sort(function(p, q){ return p - q; }), n = a.length;
+  function med(b){ var m = b.length; if(!m) return NaN; return m % 2 ? b[(m-1)/2] : (b[m/2-1] + b[m/2]) / 2; }
+  var mitad = Math.floor(n/2), inf = a.slice(0, mitad), sup = a.slice(n % 2 ? mitad+1 : mitad);
+  var media = a.reduce(function(s, v){ return s + v; }, 0) / n;
+  var vr = a.reduce(function(s, v){ return s + (v-media)*(v-media); }, 0) / n;
+  var dm = a.reduce(function(s, v){ return s + Math.abs(v-media); }, 0) / n;
+  var cnt = {}, best = 0; a.forEach(function(v){ cnt[v] = (cnt[v]||0) + 1; if(cnt[v] > best) best = cnt[v]; });
+  var modas = best > 1 ? Object.keys(cnt).filter(function(k){ return cnt[k] === best; }).map(Number) : [];
+  var q1 = n > 1 ? med(inf) : a[0], q3 = n > 1 ? med(sup) : a[0];
+  return {a:a, n:n, media:media, mediana:med(a), modas:modas, min:a[0], max:a[n-1], rango:a[n-1]-a[0], q1:q1, q3:q3, ric:q3-q1, varianza:vr, de:Math.sqrt(vr), dm:dm, cv: media ? 100*Math.sqrt(vr)/Math.abs(media) : NaN};
+}
+INTER.caja = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}};
+  var ini = (st.datos || e.datos || []).map(function(v){ return String(v).replace('.', ','); }).join(' ');
+  c.innerHTML = (e.instruccion ? '<p>'+e.instruccion+'</p>' : '') +
+    '<div class="ctrl"><label for="cj-tx-'+i+'"><span>Datos separados por espacios (usa coma decimal)</span></label><textarea id="cj-tx-'+i+'" rows="2" style="width:100%;font:inherit;font-size:15px;padding:8px;border:1px solid #D7DCE5;border-radius:10px">'+esc(ini)+'</textarea></div>' +
+    '<p style="margin:8px 0"><button type="button" class="btn btn-blue" data-cj="calc">Calcular</button> <button type="button" class="btn btn-ghost" data-cj="ini">Datos de ejemplo</button></p>' +
+    '<div class="calc"><div class="resultado" id="cj-in-'+i+'"></div><div><div id="cj-sv-'+i+'"></div></div></div>' +
+    (e.items && e.items.length ? '<h4 style="margin-top:16px">Retos de medidas estadísticas</h4>' + retosHTML(e.items, i, 'cj') + '<p><span class="puntaje" id="cj-cont-'+i+'"></span></p>' : '');
+  function leer(){ return $('#cj-tx-'+i, c).value.trim().split(/[\s;]+/).map(function(t){ return parseFloat(t.replace(',', '.').replace('−', '-')); }).filter(function(v){ return isFinite(v); }); }
+  function calc(){
+    var xs = leer();
+    if(xs.length < 2){ $('#cj-in-'+i, c).innerHTML = 'Escribe al menos dos datos numéricos.'; $('#cj-sv-'+i, c).innerHTML = ''; return; }
+    st.datos = xs; guardar();
+    var r = estad(xs), W = 340, H = 170, x0 = 24, x1 = W - 24, span = (r.max - r.min) || 1;
+    var X = function(v){ return x0 + (v - r.min) / span * (x1 - x0); }, yb = 112;
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" style="'+SVGST+';max-width:420px" role="img" aria-label="Diagrama de puntos y diagrama de caja y bigotes">';
+    var pila = {}; r.a.forEach(function(v){ pila[v] = (pila[v]||0) + 1; var y = 64 - (pila[v]-1)*9; s += '<circle cx="'+X(v).toFixed(1)+'" cy="'+y+'" r="4" fill="#2563EB" fill-opacity=".8"/>'; });
+    s += '<line x1="'+X(r.min)+'" y1="'+yb+'" x2="'+X(r.q1)+'" y2="'+yb+'" stroke="#1B2A4A" stroke-width="2"/><line x1="'+X(r.q3)+'" y1="'+yb+'" x2="'+X(r.max)+'" y2="'+yb+'" stroke="#1B2A4A" stroke-width="2"/>';
+    s += '<line x1="'+X(r.min)+'" y1="'+(yb-10)+'" x2="'+X(r.min)+'" y2="'+(yb+10)+'" stroke="#1B2A4A" stroke-width="2"/><line x1="'+X(r.max)+'" y1="'+(yb-10)+'" x2="'+X(r.max)+'" y2="'+(yb+10)+'" stroke="#1B2A4A" stroke-width="2"/>';
+    s += '<rect x="'+X(r.q1)+'" y="'+(yb-18)+'" width="'+Math.max(1, X(r.q3)-X(r.q1))+'" height="36" fill="#FFF3E6" stroke="#F57C00" stroke-width="2"/>';
+    s += '<line x1="'+X(r.mediana)+'" y1="'+(yb-18)+'" x2="'+X(r.mediana)+'" y2="'+(yb+18)+'" stroke="#F57C00" stroke-width="3"/>';
+    s += '<path d="M '+X(r.media)+' '+(yb-24)+' l -5 -8 h 10 z" fill="#1B2A4A"/>';
+    [[r.min,'Mín'],[r.q1,'Q1'],[r.mediana,'Q2'],[r.q3,'Q3'],[r.max,'Máx']].forEach(function(t, k){ s += '<text x="'+X(t[0])+'" y="'+(yb+32+(k%2)*11)+'" font-size="10" text-anchor="middle" fill="#4B5563">'+t[1]+' '+fmtN(t[0])+'</text>'; });
+    s += '</svg><p style="font-size:13px;color:#4B5563;margin:6px 0 0;text-align:center">Arriba, cada dato es un punto. ▼ marca la media.</p>';
+    $('#cj-sv-'+i, c).innerHTML = s;
+    $('#cj-in-'+i, c).innerHTML = '<div>n = <b>'+r.n+'</b> · Datos ordenados: <b>'+r.a.map(fmtN).join(' · ')+'</b></div>' +
+      '<div style="margin-top:6px">Media: <b>'+fmtN(r.media)+'</b> · Mediana: <b>'+fmtN(r.mediana)+'</b> · Moda: <b>'+(r.modas.length ? r.modas.map(fmtN).join(' y ') : 'no hay')+'</b></div>' +
+      '<div>Q1: <b>'+fmtN(r.q1)+'</b> · Q3: <b>'+fmtN(r.q3)+'</b> · Rango intercuartílico: <b>'+fmtN(r.ric)+'</b></div>' +
+      '<div>Rango: <b>'+fmtN(r.rango)+'</b> · Desviación media: <b>'+fmtN(r.dm)+'</b></div>' +
+      '<div>Varianza: <b>'+fmtN(r.varianza)+'</b> · Desviación estándar: <b>'+fmtN(r.de)+'</b></div>' +
+      '<div>Coeficiente de variación: <b>'+fmtN(r.cv)+' %</b></div>';
+  }
+  c.addEventListener('click', function(ev){ var b = ev.target.closest('[data-cj]'); if(!b) return; if(b.dataset.cj === 'ini') $('#cj-tx-'+i, c).value = (e.datos||[]).map(function(v){ return String(v).replace('.', ','); }).join(' '); calc(); });
+  function cont(){ if(!e.items) return; var n = Object.keys(st.ok).length; $('#cj-cont-'+i).textContent = 'Retos resueltos: '+n+' de '+e.items.length; if(n === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Retos de medidas resueltos! Estación '+(i+1)+' completada.'); } }
+  if(e.items) retosActivar(e.items, i, 'cj', st, cont); calc(); cont();
+};
+
+/* Simulador de probabilidad */
+var AZAR = {
+  moneda: {t:'Lanzar una moneda', r:['Cara','Escudo'], p:[1/2,1/2], tirar:function(){ return Math.random() < .5 ? 0 : 1; }},
+  dado: {t:'Lanzar un dado', r:['1','2','3','4','5','6'], p:[1,1,1,1,1,1].map(function(){ return 1/6; }), tirar:function(){ return Math.floor(Math.random()*6); }},
+  suma: {t:'Sumar dos dados', r:['2','3','4','5','6','7','8','9','10','11','12'], p:[1,2,3,4,5,6,5,4,3,2,1].map(function(v){ return v/36; }), tirar:function(){ return Math.floor(Math.random()*6) + Math.floor(Math.random()*6); }}
+};
+INTER.azar = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, r:{}};
+  var exps = e.experimentos || ['moneda','dado','suma'], ex = exps[0], cnt = [], tot = 0;
+  c.innerHTML = (e.instruccion ? '<p>'+e.instruccion+'</p>' : '') +
+    '<div class="ctrl"><label for="az-ex-'+i+'"><span>Experimento</span></label><select id="az-ex-'+i+'" style="font:inherit;padding:8px;border-radius:10px;border:1px solid #D7DCE5">' + exps.map(function(k){ return '<option value="'+k+'">'+AZAR[k].t+'</option>'; }).join('') + '</select></div>' +
+    '<p style="margin:8px 0;display:flex;flex-wrap:wrap;gap:6px">' + [1,10,100,1000].map(function(k){ return '<button type="button" class="btn btn-blue" data-az="'+k+'">Lanzar '+(k === 1000 ? '1 000' : k)+'</button>'; }).join('') + '<button type="button" class="btn btn-ghost" data-az="0">Reiniciar</button></p>' +
+    '<div class="calc"><div class="resultado" id="az-in-'+i+'"></div><div id="az-sv-'+i+'"></div></div>' +
+    (e.items && e.items.length ? '<h4 style="margin-top:16px">Retos de probabilidad</h4>' + retosHTML(e.items, i, 'az') + '<p><span class="puntaje" id="az-cont-'+i+'"></span></p>' : '');
+  function reset(){ ex = $('#az-ex-'+i, c).value; cnt = AZAR[ex].r.map(function(){ return 0; }); tot = 0; pintar(); }
+  function pintar(){
+    var A = AZAR[ex], K = A.r.length, W = 340, H = 200, ox = 34, oy = H - 26, bw = (W - ox - 10) / K, top = 0.1;
+    A.p.concat(cnt.map(function(v){ return tot ? v/tot : 0; })).forEach(function(v){ if(v > top) top = v; });
+    top = Math.min(1, Math.ceil(top*10)/10); var sy = (oy - 14) / top;
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" style="'+SVGST+';max-width:420px" role="img" aria-label="Frecuencia relativa comparada con la probabilidad teórica">';
+    s += '<line x1="'+ox+'" y1="'+oy+'" x2="'+(W-6)+'" y2="'+oy+'" stroke="#1B2A4A"/><line x1="'+ox+'" y1="10" x2="'+ox+'" y2="'+oy+'" stroke="#1B2A4A"/>';
+    var tp = top <= 0.3 ? 0.05 : 0.1; for(var t = 0; t <= top + 1e-9; t += tp){ s += '<line x1="'+(ox-3)+'" y1="'+(oy-t*sy)+'" x2="'+(W-6)+'" y2="'+(oy-t*sy)+'" stroke="#EEF1F6"/><text x="'+(ox-5)+'" y="'+(oy-t*sy+4)+'" font-size="9" text-anchor="end" fill="#6B7280">'+fmtN(t)+'</text>'; }
+    A.r.forEach(function(lab, k){ var x = ox + bw*k, fr = tot ? cnt[k]/tot : 0;
+      s += '<rect x="'+(x+bw*0.15)+'" y="'+(oy - fr*sy)+'" width="'+(bw*0.7)+'" height="'+(fr*sy)+'" fill="#2563EB" fill-opacity=".8"/>';
+      s += '<line x1="'+(x+bw*0.05)+'" y1="'+(oy - A.p[k]*sy)+'" x2="'+(x+bw*0.95)+'" y2="'+(oy - A.p[k]*sy)+'" stroke="#F57C00" stroke-width="3"/>';
+      s += '<text x="'+(x+bw/2)+'" y="'+(oy+13)+'" font-size="10" text-anchor="middle" fill="#4B5563">'+esc(lab)+'</text>'; });
+    s += '</svg><p style="font-size:13px;color:#4B5563;margin:6px 0 0;text-align:center"><span style="color:#2563EB">■</span> Frecuencia relativa · <span style="color:#F57C00">▬</span> Probabilidad teórica</p>';
+    $('#az-sv-'+i, c).innerHTML = s;
+    var dif = tot ? Math.max.apply(null, A.p.map(function(p, k){ return Math.abs(cnt[k]/tot - p); })) : NaN;
+    $('#az-in-'+i, c).innerHTML = '<div>Lanzamientos: <b class="big">'+String(tot).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')+'</b></div>' +
+      '<div style="font-size:14px">' + A.r.map(function(lab, k){ return lab + ': <b>' + cnt[k] + '</b>' + (tot ? ' (' + fmtN(100*cnt[k]/tot) + ' %)' : ''); }).join(' · ') + '</div>' +
+      '<div style="margin-top:6px">Mayor diferencia con la probabilidad teórica: <b>'+(tot ? fmtN(100*dif)+' puntos %' : '—')+'</b></div>' +
+      '<div style="font-size:13px;margin-top:6px">Ley de los grandes números: con más lanzamientos, las barras se acercan a la línea naranja.</div>';
+  }
+  $('#az-ex-'+i, c).addEventListener('change', reset);
+  c.addEventListener('click', function(ev){ var b = ev.target.closest('[data-az]'); if(!b) return; var k = +b.dataset.az; if(!k){ reset(); return; } for(var j = 0; j < k; j++){ cnt[AZAR[ex].tirar()]++; } tot += k; pintar(); });
+  function cont(){ if(!e.items) return; var n = Object.keys(st.ok).length; $('#az-cont-'+i).textContent = 'Retos resueltos: '+n+' de '+e.items.length; if(n === e.items.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Retos de probabilidad resueltos! Estación '+(i+1)+' completada.'); } }
+  if(e.items) retosActivar(e.items, i, 'az', st, cont); reset(); cont();
+};
+
+/* Constructor de hipótesis */
+INTER.hipotesis = function(e, c, i){
+  c.innerHTML = '<div class="calc"><div>' +
+    '<div class="ctrl"><label for="h-tema">Tema</label><select id="h-tema">'+e.temas.map(function(t,j){return '<option value="'+j+'">'+esc(t.tema)+'</option>';}).join('')+'</select></div>' +
+    '<div class="ctrl"><label for="h-vi">Variable independiente: la posible causa</label><select id="h-vi"></select></div>' +
+    '<div class="ctrl"><label for="h-vd">Variable dependiente: el efecto</label><select id="h-vd"></select></div>' +
+    '<div class="ctrl"><label for="h-rel">Tipo de relación</label><select id="h-rel"><option value="mas">a mayor… mayor…</option><option value="menos">a mayor… menor…</option></select></div>' +
+    '<div class="ctrl"><label for="h-pob">Población y lugar</label><select id="h-pob"></select></div></div>' +
+    '<div><div class="resultado"><span style="font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Tu hipótesis</span><p id="h-out" style="font-size:1.1rem;margin:8px 0 0"></p></div><div id="h-fb" aria-live="polite"></div>' +
+    '<button type="button" class="btn btn-blue" id="h-ev" style="margin-top:10px">Evaluar mi hipótesis</button><p style="font-size:.85rem;margin-top:8px">Logra <b>3 hipótesis bien construidas</b>, de temas distintos, para completar la estación. <span id="h-cont" class="contador"></span></p></div></div>';
+  var st = S.inter['e'+i] = S.inter['e'+i] || {logros:{}};
+  function llenar(){ var t = e.temas[$('#h-tema',c).value]; $('#h-vi',c).innerHTML = t.vi.map(function(v,j){return '<option value="'+j+'">'+esc(v.t)+'</option>';}).join(''); $('#h-vd',c).innerHTML = t.vd.map(function(v,j){return '<option value="'+j+'">'+esc(v.t)+'</option>';}).join(''); $('#h-pob',c).innerHTML = t.pob.map(function(v,j){return '<option value="'+j+'">'+esc(v)+'</option>';}).join(''); escribir(); }
+  function escribir(){ var t = e.temas[$('#h-tema',c).value], vi = t.vi[$('#h-vi',c).value], vd = t.vd[$('#h-vd',c).value], rel = $('#h-rel',c).value, pob = t.pob[$('#h-pob',c).value]; $('#h-out',c).textContent = 'En ' + pob + ', a mayor ' + vi.t + ', ' + (rel === 'mas' ? 'mayor ' : 'menor ') + vd.t + '.'; $('#h-fb',c).innerHTML = ''; }
+  function cont(){ $('#h-cont',c).textContent = 'Logradas: ' + Object.keys(st.logros).length + ' de 3'; }
+  ['#h-vi','#h-vd','#h-rel','#h-pob'].forEach(function(s){ $(s,c).addEventListener('change', escribir); });
+  $('#h-tema',c).addEventListener('change', llenar);
+  $('#h-ev',c).addEventListener('click', function(){
+    var ti = $('#h-tema',c).value, t = e.temas[ti], vi = t.vi[$('#h-vi',c).value], vd = t.vd[$('#h-vd',c).value], rel = $('#h-rel',c).value;
+    var ok = vi.ok && vd.ok && rel === t.rel;
+    var msg = !vi.ok ? 'La variable independiente elegida no es medible o no es una posible causa: ' + vi.p : !vd.ok ? 'La variable dependiente elegida no es un efecto observable: ' + vd.p : rel !== t.rel ? 'Revisa la dirección de la relación: ' + t.porque : 'Tiene dos variables medibles, una relación con dirección y una población delimitada. ' + t.porque;
+    $('#h-fb',c).innerHTML = fbHTML(ok, (ok ? '<b>Hipótesis bien construida.</b> ' : '<b>Aún no.</b> ') + esc(msg));
+    if(ok){ st.logros[ti] = 1; guardar(); cont(); if(Object.keys(st.logros).length >= 3 && !S.estaciones[i+1]){ marcar(i+1); toast('¡Tres hipótesis logradas! Estación '+(i+1)+' completada.'); } }
+  });
+  llenar(); cont();
+};
+
+/* Generador de referencias APA 7 */
+INTER.apa = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {hechas:{}};
+  c.innerHTML = '<div class="calc"><div>' +
+    '<div class="ctrl"><label for="a-tipo">Tipo de fuente</label><select id="a-tipo"><option value="inst">Informe o publicación institucional</option><option value="libro">Libro</option><option value="web">Página web</option></select></div>' +
+    '<div class="ctrl"><label for="a-autor">Autor: apellido e inicial, o nombre de la institución</label><input type="text" id="a-autor" placeholder="Instituto Nacional de Estadística"></div>' +
+    '<div class="ctrl"><label for="a-anio">Año de publicación</label><input type="text" id="a-anio" placeholder="2019" inputmode="numeric"></div>' +
+    '<div class="ctrl"><label for="a-tit">Título de la obra</label><input type="text" id="a-tit" placeholder="Resultados del Censo 2018"></div>' +
+    '<div class="ctrl"><label for="a-ed">Editorial o sitio web, si es distinto del autor</label><input type="text" id="a-ed"></div>' +
+    '<div class="ctrl"><label for="a-url">Dirección web, si existe</label><input type="text" id="a-url" placeholder="https://…"></div></div>' +
+    '<div><p style="font-weight:700;margin-bottom:6px">Tu referencia en formato APA, 7.ª edición:</p><div class="apa-out" id="a-out"></div><div id="a-fb" aria-live="polite"></div><button type="button" class="btn btn-blue" id="a-ok" style="margin-top:10px">Revisar referencia</button>' +
+    '<p style="font-size:.88rem;margin-top:10px"><b>Reto:</b> arma correctamente la referencia de <b>dos fuentes</b> de tipos distintos. Ejemplos: un informe del INE, un libro de historia de Guatemala o la página de estadísticas del Banco de Guatemala. <span class="contador" id="a-cont"></span></p></div></div>';
+  var campos = ['tipo','autor','anio','tit','ed','url'];
+  function val(k){ return ($('#a-'+k,c).value || '').trim(); }
+  function armar(){ var a = val('autor'), y = val('anio'), t = val('tit'), ed = val('ed'), u = val('url'), tp = val('tipo'); var r = esc(a || '[Autor]').replace(/\.$/,'') + '. (' + esc(y || 's. f.') + '). <i>' + esc(t || '[Título]') + '</i>.'; if(ed) r += ' ' + esc(ed) + '.'; if(u) r += ' ' + esc(u); $('#a-out',c).innerHTML = r; return {a:a,y:y,t:t,u:u,tp:tp}; }
+  campos.forEach(function(k){ $('#a-'+k,c).addEventListener('input', armar); $('#a-'+k,c).addEventListener('change', armar); });
+  function cont(){ $('#a-cont',c).textContent = 'Referencias logradas: ' + Object.keys(st.hechas).length + ' de 2'; }
+  $('#a-ok',c).addEventListener('click', function(){
+    var r = armar(), fallas = [];
+    if(r.a.length < 3) fallas.push('falta el autor o la institución');
+    if(!/^(19|20)\d\d$/.test(r.y)) fallas.push('el año debe tener cuatro cifras, por ejemplo 2019');
+    if(r.t.split(/\s+/).length < 2) fallas.push('el título debe estar completo');
+    if(r.tp === 'web' && !/^https?:\/\//.test(r.u)) fallas.push('una página web necesita su dirección completa, que empieza con https://');
+    if(fallas.length){ $('#a-fb',c).innerHTML = fbHTML(false, '<b>Revisa:</b> ' + esc(fallas.join('; ')) + '.'); return; }
+    st.hechas[r.tp] = 1; guardar(); cont();
+    $('#a-fb',c).innerHTML = fbHTML(true, '<b>Referencia bien estructurada:</b> autor, año entre paréntesis, título en cursiva y fuente. Recuerda que en el texto se cita así: (' + esc(r.a.split(',')[0]) + ', ' + esc(r.y) + ').');
+    if(Object.keys(st.hechas).length >= 2 && !S.estaciones[i+1]){ marcar(i+1); toast('¡Dos referencias de tipos distintos! Estación '+(i+1)+' completada.'); }
+  });
+  armar(); cont();
+};
+
+/* Pirámide de población y razón de dependencia */
+INTER.piramide = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {vistos:{}, reto:false};
+  c.innerHTML = '<div class="calc"><div class="piramide"><div class="filtros" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + e.perfiles.map(function(p,j){ return '<button type="button" class="btn btn-ghost" data-pf="'+j+'">'+esc(p.n)+'</button>'; }).join('') + '</div><svg viewBox="0 0 420 300" id="p-svg" role="img" aria-label="Pirámide de población"></svg><p style="font-size:.78rem;margin-top:4px">Perfiles ilustrativos con fines didácticos; no son datos oficiales de un país.</p></div>' +
+    '<div><div id="p-desc"></div><h4 style="margin-top:12px">Calculadora de razón de dependencia</h4>' + rango('p-j','Población de 0 a 14 años',5,50,1,33,' %') + rango('p-m','Población de 65 años y más',2,30,1,5,' %') +
+    '<div class="resultado"><span>Población de 15 a 64 años: <b id="p-t"></b></span><b class="big" id="p-r"></b><span>personas dependientes por cada 100 en edad de trabajar</span><div class="medidor"><div id="p-bar"></div></div><span id="p-txt"></span></div><div id="p-fb" aria-live="polite"></div></div></div>' +
+    '<p style="margin-top:12px"><b>Reto:</b> observa los tres perfiles y luego mueve los controles hasta que la razón de dependencia quede <b>por debajo de 50</b>: esa es la situación típica de un bono demográfico. <span class="contador" id="p-cont"></span></p>';
+  function dibujar(j){
+    var p = e.perfiles[j], s = '', h = 26, y0 = 20;
+    p.v.forEach(function(v,k){ var y = y0 + (p.v.length-1-k)*h, w = v*15; s += '<rect x="'+(185-w)+'" y="'+y+'" width="'+w+'" height="'+(h-4)+'" fill="#2563EB" rx="3"/><rect x="235" y="'+y+'" width="'+(w*(p.f?p.f[k]:1))+'" height="'+(h-4)+'" fill="#F57C00" rx="3"/><text x="210" y="'+(y+16)+'" text-anchor="middle" font-size="10" fill="#1B2A4A">'+e.edades[k]+'</text>'; });
+    s += '<text x="110" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#2563EB">Hombres</text><text x="310" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#F57C00">Mujeres</text>';
+    $('#p-svg',c).innerHTML = s;
+    $('#p-desc',c).innerHTML = '<div class="nota" style="margin-top:0"><b>'+esc(p.n)+':</b> '+esc(p.d)+'</div>';
+    $$('[data-pf]',c).forEach(function(b){ b.classList.toggle('btn-orange', +b.getAttribute('data-pf') === j); });
+    st.vistos[j] = 1; guardar(); cont();
+  }
+  function calc(){ var j = +$('#p-j',c).value, m = +$('#p-m',c).value, t = 100 - j - m, r = Math.round((j+m)/t*100); $('#p-j-o',c).textContent = j+' %'; $('#p-m-o',c).textContent = m+' %'; $('#p-t',c).textContent = t+' %'; $('#p-r',c).textContent = r; $('#p-bar',c).style.width = Math.min(100, r)+'%'; $('#p-txt',c).textContent = r < 50 ? 'Hay muchas más personas en edad de trabajar que dependientes: ventana de bono demográfico.' : r < 70 ? 'Situación intermedia: la carga de dependencia es moderada.' : 'Alta carga de dependencia: pocas personas en edad de trabajar sostienen a muchas.'; if(r < 50 && Object.keys(st.vistos).length === e.perfiles.length && !st.reto){ st.reto = true; guardar(); $('#p-fb',c).innerHTML = fbHTML(true, '<b>Reto logrado.</b> Con una razón de dependencia de '+r+', la sociedad tiene una oportunidad de ahorro e inversión si genera empleo y educación para su población joven.'); cont(); } }
+  function cont(){ var n = Object.keys(st.vistos).length; $('#p-cont',c).textContent = 'Perfiles observados: '+n+' de '+e.perfiles.length+(st.reto?' · reto logrado ✔':''); if(n === e.perfiles.length && st.reto && !S.estaciones[i+1]){ marcar(i+1); toast('Estación '+(i+1)+' completada.'); } }
+  $$('[data-pf]',c).forEach(function(b){ b.addEventListener('click', function(){ dibujar(+b.getAttribute('data-pf')); }); });
+  $('#p-j',c).addEventListener('input', calc); $('#p-m',c).addEventListener('input', calc);
+  dibujar(0); calc();
+};
+
+/* Calculadora del IDH con la fórmula del PNUD */
+INTER.idh = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {casos:{}};
+  c.innerHTML = '<div class="calc"><div>' + rango('i-ev','Esperanza de vida al nacer',40,85,0.5,72,' años') + rango('i-ae','Años esperados de escolaridad',4,18,0.5,11,' años') + rango('i-ap','Años promedio de escolaridad',1,15,0.1,6,' años') + rango('i-in','Ingreso nacional bruto per cápita',500,40000,100,9000,' dólares PPA') +
+    '<p style="font-size:.88rem"><b>Casos para explorar:</b></p><div style="display:flex;gap:6px;flex-wrap:wrap">' + e.casos.map(function(k,j){ return '<button type="button" class="btn btn-ghost" data-caso="'+j+'">'+esc(k.n)+'</button>'; }).join('') + '</div></div>' +
+    '<div><div class="resultado"><span style="font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Índice de Desarrollo Humano</span><b class="big" id="i-out"></b><div class="medidor"><div id="i-bar"></div></div><span id="i-niv"></span></div>' +
+    '<table class="meta-tabla" style="margin-top:10px"><tbody><tr><td>Índice de salud</td><td id="i-s"></td></tr><tr><td>Índice de educación</td><td id="i-e"></td></tr><tr><td>Índice de ingreso</td><td id="i-i"></td></tr></tbody></table><div id="i-fb" aria-live="polite"></div></div></div>' +
+    '<p style="margin-top:12px;font-size:.88rem">Fórmula del PNUD: cada dimensión se normaliza entre un mínimo y un máximo, la educación promedia sus dos indicadores, el ingreso usa logaritmos y el IDH es la media geométrica de las tres dimensiones. <b>Reto:</b> explora los '+e.casos.length+' casos. <span class="contador" id="i-cont"></span></p>';
+  function calc(){
+    var ev = +$('#i-ev',c).value, ae = +$('#i-ae',c).value, ap = +$('#i-ap',c).value, ing = +$('#i-in',c).value;
+    var is = (ev-20)/(85-20), ie = (Math.min(ae,18)/18 + Math.min(ap,15)/15)/2, ii = (Math.log(ing)-Math.log(100))/(Math.log(75000)-Math.log(100));
+    var idh = Math.round(Math.pow(is*ie*ii, 1/3)*1000)/1000;
+    $('#i-ev-o',c).textContent = ev+' años'; $('#i-ae-o',c).textContent = ae+' años'; $('#i-ap-o',c).textContent = ap+' años'; $('#i-in-o',c).textContent = ing.toLocaleString('es-GT')+' USD';
+    $('#i-out',c).textContent = idh.toFixed(3); $('#i-bar',c).style.width = (idh*100)+'%';
+    $('#i-s',c).textContent = is.toFixed(3); $('#i-e',c).textContent = ie.toFixed(3); $('#i-i',c).textContent = ii.toFixed(3);
+    $('#i-niv',c).textContent = idh >= .8 ? 'Desarrollo humano muy alto: 0.800 o más' : idh >= .7 ? 'Desarrollo humano alto: de 0.700 a 0.799' : idh >= .55 ? 'Desarrollo humano medio: de 0.550 a 0.699' : 'Desarrollo humano bajo: menos de 0.550';
+  }
+  function cont(){ $('#i-cont',c).textContent = 'Casos explorados: '+Object.keys(st.casos).length+' de '+e.casos.length; if(Object.keys(st.casos).length === e.casos.length && !S.estaciones[i+1]){ marcar(i+1); toast('Estación '+(i+1)+' completada.'); } }
+  $$('input[type=range]',c).forEach(function(r){ r.addEventListener('input', function(){ calc(); $('#i-fb',c).innerHTML = ''; }); });
+  $$('[data-caso]',c).forEach(function(b){ b.addEventListener('click', function(){ var k = e.casos[+b.getAttribute('data-caso')]; $('#i-ev',c).value = k.ev; $('#i-ae',c).value = k.ae; $('#i-ap',c).value = k.ap; $('#i-in',c).value = k.ing; calc(); $('#i-fb',c).innerHTML = '<div class="fb ok">'+esc(k.d)+'</div>'; st.casos[b.getAttribute('data-caso')] = 1; guardar(); cont(); }); });
+  calc(); cont();
+};
+
+/* Simulador de riesgo = amenaza × vulnerabilidad ÷ capacidad */
+INTER.riesgo = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {escen:{}};
+  c.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' + e.escenarios.map(function(k,j){ return '<button type="button" class="btn btn-ghost" data-esc="'+j+'">'+esc(k.n)+'</button>'; }).join('') + '</div><div id="r-esc"></div>' +
+    '<div class="calc"><div>' + rango('r-a','Amenaza: probabilidad e intensidad del evento',1,5,1,3,'') + rango('r-v','Vulnerabilidad: exposición y fragilidad',1,5,1,3,'') + rango('r-c','Capacidad de respuesta de la comunidad',1,5,1,2,'') + '</div>' +
+    '<div><div class="resultado"><span style="font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Nivel de riesgo estimado</span><b class="big" id="r-out"></b><div class="medidor"><div id="r-bar"></div></div><span id="r-txt"></span></div><div id="r-fb" aria-live="polite"></div></div></div>' +
+    '<p style="margin-top:10px;font-size:.88rem">Modelo didáctico: riesgo = amenaza × vulnerabilidad ÷ capacidad. <b>Reto:</b> en cada escenario, mueve solo la <b>vulnerabilidad</b> y la <b>capacidad</b> hasta bajar el riesgo a «bajo». Así descubres que no podemos detener un huracán, pero sí reducir el daño. <span class="contador" id="r-cont"></span></p>';
+  var actual = null;
+  function calc(){
+    var a = +$('#r-a',c).value, v = +$('#r-v',c).value, k = +$('#r-c',c).value, r = a*v/k;
+    $('#r-a-o',c).textContent = a; $('#r-v-o',c).textContent = v; $('#r-c-o',c).textContent = k;
+    var niv = r >= 8 ? 'Muy alto' : r >= 4 ? 'Alto' : r >= 2 ? 'Medio' : 'Bajo';
+    $('#r-out',c).textContent = niv + ' · ' + r.toFixed(1); $('#r-bar',c).style.width = Math.min(100, r/25*100)+'%';
+    $('#r-txt',c).textContent = niv === 'Bajo' ? 'La comunidad está preparada y poco expuesta.' : 'Hay que reducir la vulnerabilidad o fortalecer la capacidad.';
+    if(actual !== null && niv === 'Bajo' && +$('#r-a',c).value === e.escenarios[actual].a && !st.escen[actual]){ st.escen[actual] = 1; guardar(); $('#r-fb',c).innerHTML = fbHTML(true, '<b>¡Riesgo reducido!</b> ' + esc(e.escenarios[actual].sol)); cont(); }
+  }
+  function cont(){ var n = Object.keys(st.escen).length; $('#r-cont',c).textContent = 'Escenarios resueltos: '+n+' de '+e.escenarios.length; if(n === e.escenarios.length && !S.estaciones[i+1]){ marcar(i+1); toast('Estación '+(i+1)+' completada.'); } }
+  $$('input[type=range]',c).forEach(function(r){ r.addEventListener('input', calc); });
+  $('#r-a',c).addEventListener('input', function(){ if(actual !== null) $('#r-fb',c).innerHTML = fbHTML(false, 'La amenaza no depende de nosotros: vuelve a ponerla en '+e.escenarios[actual].a+' y trabaja con vulnerabilidad y capacidad.'); });
+  $$('[data-esc]',c).forEach(function(b){ b.addEventListener('click', function(){ actual = +b.getAttribute('data-esc'); var k = e.escenarios[actual]; $('#r-a',c).value = k.a; $('#r-v',c).value = k.v; $('#r-c',c).value = k.c; $('#r-esc',c).innerHTML = '<div class="nota" style="margin-top:0"><b>'+esc(k.n)+':</b> '+esc(k.d)+'</div>'; $('#r-fb',c).innerHTML = ''; $$('[data-esc]',c).forEach(function(x){ x.classList.toggle('btn-orange', x === b); }); calc(); }); });
+  calc(); cont();
+};
+
+/* Ordenar pasos */
+INTER.ordenar = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {orden:null, ok:false};
+  if(!st.orden){ st.orden = e.pasos.map(function(_,j){return j;}); for(var j=st.orden.length-1;j>0;j--){ var r = (j*7+3)%(j+1); var t = st.orden[j]; st.orden[j] = st.orden[r]; st.orden[r] = t; } if(st.orden.every(function(v,k){return v===k;})) st.orden.reverse(); }
+  function pintar(){
+    c.innerHTML = '<ol class="reto-lista" style="list-style:none;padding:0">' + st.orden.map(function(idx,p){ return '<li style="display:flex;gap:8px;align-items:center;border:2px solid '+(st.ok?'var(--egv-blue)':'var(--egv-line)')+';border-radius:12px;padding:8px 10px;margin-bottom:8px;background:#fff"><b style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--egv-navy);color:#fff">'+(p+1)+'</b><span style="flex:1">'+esc(e.pasos[idx])+'</span><button type="button" class="btn btn-ghost" data-mv="-1" data-p="'+p+'" aria-label="Subir"'+(p===0||st.ok?' disabled':'')+'>↑</button><button type="button" class="btn btn-ghost" data-mv="1" data-p="'+p+'" aria-label="Bajar"'+(p===st.orden.length-1||st.ok?' disabled':'')+'>↓</button></li>'; }).join('') + '</ol>' +
+      '<button type="button" class="btn btn-blue" id="o-ver">Verificar orden</button> <button type="button" class="btn btn-ghost" id="o-rein">Reintentar</button><div id="o-fb" aria-live="polite"></div>';
+    $$('[data-mv]',c).forEach(function(b){ b.addEventListener('click', function(){ var p = +b.getAttribute('data-p'), q = p + (+b.getAttribute('data-mv')); var t = st.orden[p]; st.orden[p] = st.orden[q]; st.orden[q] = t; guardar(); pintar(); }); });
+    $('#o-ver',c).addEventListener('click', function(){ var bien = st.orden.filter(function(v,k){return v===k;}).length; if(bien === e.pasos.length){ st.ok = true; guardar(); pintar(); $('#o-fb',c).innerHTML = fbHTML(true, '<b>¡Orden correcto!</b> '+esc(e.explicacion)); if(!S.estaciones[i+1]){ marcar(i+1); toast('Estación '+(i+1)+' completada.'); } } else $('#o-fb',c).innerHTML = fbHTML(false, bien+' de '+e.pasos.length+' pasos están en su lugar. '+esc(e.pista)); });
+    $('#o-rein',c).addEventListener('click', function(){ S.inter['e'+i] = null; st = S.inter['e'+i] = {orden:null, ok:false}; INTER.ordenar(e, c, i); });
+  }
+  pintar();
+};
+
+/* Análisis de fuentes históricas */
+INTER.fuente = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {ok:{}, resp:{}}, di = 0;
+  function cont(){ var n = Object.keys(st.ok).length; $('#f-cont',c).textContent = 'Fuentes analizadas: '+n+' de '+e.docs.length; if(n === e.docs.length && !S.estaciones[i+1]){ marcar(i+1); toast('¡Analizaste todas las fuentes! Estación '+(i+1)+' completada.'); } }
+  function pintar(){
+    var d = e.docs[di], resp = st.resp[di] = st.resp[di] || {};
+    c.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" role="group" aria-label="Fuentes">' + e.docs.map(function(x,j){ return '<button type="button" class="btn '+(j===di?'btn-orange':'btn-ghost')+'" data-doc="'+j+'">'+(st.ok[j]?'✔ ':'')+'Fuente '+(j+1)+'</button>'; }).join('') + '</div>' +
+      '<article class="doc-fuente"><span class="doc-tipo">'+esc(d.tipo)+'</span><h4>'+esc(d.titulo)+'</h4><div class="doc-texto">'+d.texto+'</div>'+(d.ref?'<p class="doc-ref">'+esc(d.ref)+'</p>':'')+'</article>' +
+      d.preguntas.map(function(p,k){ var nm = 'f-'+i+'-'+di+'-'+k; return '<fieldset class="doc-q"><legend>'+(k+1)+'. '+esc(p.q)+'</legend>' + p.o.map(function(o,m){ return '<label><input type="radio" name="'+nm+'" value="'+m+'"'+(String(resp[k])===String(m)?' checked':'')+(st.ok[di]?' disabled':'')+'> '+esc(o)+'</label>'; }).join('') + '<div id="'+nm+'-fb"></div></fieldset>'; }).join('') +
+      '<button type="button" class="btn btn-blue" id="f-rev"'+(st.ok[di]?' disabled':'')+'>Revisar mi análisis</button> <span class="contador" id="f-cont"></span><div id="f-fb" aria-live="polite"></div>';
+    $$('[data-doc]',c).forEach(function(b){ b.addEventListener('click', function(){ di = +b.getAttribute('data-doc'); pintar(); }); });
+    $$('input[type=radio]',c).forEach(function(r){ r.addEventListener('change', function(){ var k = +r.name.split('-').pop(); resp[k] = +r.value; guardar(); }); });
+    $('#f-rev',c).addEventListener('click', function(){
+      var bien = 0;
+      d.preguntas.forEach(function(p,k){ var nm = 'f-'+i+'-'+di+'-'+k, ok = resp[k] === p.k; if(ok) bien++; $('#'+nm+'-fb',c).innerHTML = resp[k] == null ? fbHTML(false, 'Elige una respuesta.') : fbHTML(ok, (ok ? '<b>Correcto.</b> ' : '<b>Revisa.</b> ') + esc(p.e)); });
+      if(bien === d.preguntas.length){ st.ok[di] = 1; guardar(); $('#f-fb',c).innerHTML = fbHTML(true, '<b>Análisis completo.</b> '+(di < e.docs.length-1 ? 'Pasa a la siguiente fuente.' : '')); $$('input[type=radio]',c).forEach(function(r){ r.disabled = true; }); $('#f-rev',c).disabled = true; $$('[data-doc]',c)[di].textContent = '✔ Fuente '+(di+1); }
+      else $('#f-fb',c).innerHTML = fbHTML(false, bien+' de '+d.preguntas.length+' respuestas correctas. Lee de nuevo la fuente y corrige.');
+      cont();
+    });
+    if(st.ok[di]) d.preguntas.forEach(function(p,k){ $('#f-'+i+'-'+di+'-'+k+'-fb',c).innerHTML = fbHTML(true, esc(p.e)); });
+    cont();
+  }
+  pintar();
+};
+
+/* Escenario de decisiones históricas */
+INTER.decision = function(e, c, i){
+  var st = S.inter['e'+i] = S.inter['e'+i] || {paso:0, fin:false};
+  function pintar(){
+    if(st.fin){
+      c.innerHTML = '<div class="nota" style="margin-top:0">'+e.contexto+'</div><div class="fb ok">✔ <b>Escenario completado.</b> '+e.cierre+'</div><p style="margin-top:10px"><button type="button" class="btn btn-ghost" id="d-rein">Repetir el escenario</button></p>';
+      $('#d-rein',c).addEventListener('click', function(){ st.paso = 0; st.fin = false; guardar(); pintar(); });
+      return;
+    }
+    var p = e.pasos[st.paso], ult = st.paso === e.pasos.length - 1;
+    c.innerHTML = (st.paso === 0 ? '<div class="nota" style="margin-top:0">'+e.contexto+'</div>' : '') +
+      '<div class="dec-paso"><span class="doc-tipo">Decisión '+(st.paso+1)+' de '+e.pasos.length+(p.f ? ' · '+esc(p.f) : '')+'</span><h4>'+esc(p.t)+'</h4><p>'+p.sit+'</p><div class="dec-ops" role="group" aria-label="Opciones">' +
+      p.ops.map(function(o,m){ return '<button type="button" class="dec-op" data-op="'+m+'">'+esc(o.t)+'</button>'; }).join('') + '</div><div id="d-fb" aria-live="polite"></div></div>';
+    $$('.dec-op',c).forEach(function(b){ b.addEventListener('click', function(){
+      var o = p.ops[+b.getAttribute('data-op')];
+      if(o.ok){
+        $$('.dec-op',c).forEach(function(x){ x.disabled = true; }); b.classList.add('elegida');
+        $('#d-fb',c).innerHTML = fbHTML(true, '<b>Decisión bien sustentada.</b> '+esc(o.r)) + '<button type="button" class="btn btn-blue" id="d-sig" style="margin-top:8px">'+(ult ? 'Ver el desenlace' : 'Siguiente decisión →')+'</button>';
+        $('#d-sig',c).addEventListener('click', function(){ st.paso++; if(st.paso >= e.pasos.length){ st.fin = true; if(!S.estaciones[i+1]){ marcar(i+1); toast('Escenario completado. Estación '+(i+1)+' completada.'); } } guardar(); pintar(); var t = $('.dec-paso h4',c) || $('.fb',c); if(t) t.scrollIntoView({behavior:'smooth', block:'center'}); });
+        $('#d-sig',c).focus();
+      } else { b.disabled = true; $('#d-fb',c).innerHTML = fbHTML(false, '<b>Piensa en las consecuencias.</b> '+esc(o.r)+' Elige otra opción.'); }
+    }); });
+  }
+  pintar();
+};
+
+D.estaciones.forEach(function(e,i){
+  var c = $('#cuerpo-'+i);
+  if(e.tipo === 'infografia') c.innerHTML = infografia(e);
+  else if(e.tipo === 'mapa') mapa(e, c, i);
+  else if(e.tipo === 'videos') videos(e, c, i);
+  else if(e.tipo === 'presentacion') presentacion(e, c, i);
+  else if(e.tipo === 'interactivo') INTER[e.kind](e, c, i);
+});
+
+/* ---------- Progreso, pantalla completa, anti-plagio ---------- */
+function progreso(){ var n = 0; for(var k=1;k<=N;k++) if(S.estaciones[k]) n++; var pct = Math.round(n/N*100); $('#progresoBarra').style.width = pct+'%'; $('#progreso').setAttribute('aria-valuenow', pct); $('#progresoTxt').textContent = 'Estaciones completadas: '+n+' de '+N+' · '+pct+' %'; $$('#navEst a').forEach(function(a,k){ a.classList.toggle('hecha', !!S.estaciones[k+1]); }); }
+function marcar(k){ S.estaciones[k] = true; var cb = $('[data-estacion="'+k+'"]'); if(cb) cb.checked = true; guardar(); progreso(); }
+$$('[data-estacion]').forEach(function(cb){ var k = cb.getAttribute('data-estacion'); cb.checked = !!S.estaciones[k]; cb.addEventListener('change', function(){ S.estaciones[k] = cb.checked; guardar(); progreso(); }); });
+function enFS(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function etiqueta(on){ $('#btnFSTxt').textContent = on ? 'Salir de Pantalla Completa' : 'Modo Pantalla Completa'; }
+$('#btnFS').addEventListener('click', function(){
+  if(document.body.classList.contains('pseudo-fs')){ document.body.classList.remove('pseudo-fs'); etiqueta(false); return; }
+  if(enFS()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  var alt = function(){ document.body.classList.add('pseudo-fs'); etiqueta(true); toast('Tu navegador o Moodle no permite la pantalla completa real aquí; activamos el modo de lectura ampliada.'); };
+  if(!req || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)){ alt(); return; }
+  try{ var pr = req.call(el); if(pr && pr.catch) pr.catch(alt); }catch(x){ alt(); }
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev, function(){ etiqueta(enFS()); }); });
+['copy','cut','paste','contextmenu','drop'].forEach(function(t){ document.addEventListener(t, function(ev){ ev.preventDefault(); toast(MSG); }, true); });
+document.addEventListener('dragstart', function(ev){ ev.preventDefault(); }, true);
+document.addEventListener('keydown', function(ev){ var k = (ev.key||'').toLowerCase(); if((ev.ctrlKey||ev.metaKey) && ['c','v','x','u'].indexOf(k) >= 0){ ev.preventDefault(); toast(MSG); } }, true);
+$$('input[type=range]').forEach(function(r){ var o = document.getElementById(r.id+'-o'); if(o && !o.textContent) o.textContent = r.value + (r.getAttribute('data-suf')||''); });
+window.addEventListener('resize', function(){ $$('[data-obs]').forEach(ajustar); });
+progreso();
+})();
+</script>
+</body>
+</html>

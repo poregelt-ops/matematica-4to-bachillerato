@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gimnasio de Matemáticas 15 · Cuarto Bachillerato</title>
+<style>
+:root{--egv-navy:#1B2A4A;--egv-blue:#2563EB;--egv-orange:#F57C00;--egv-white:#FFFFFF;--egv-gray:#F3F4F6;--egv-red:#DC2626;--egv-line:#D7DCE5;--egv-soft-blue:#E8EFFD;--egv-soft-orange:#FFF1E0;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--egv-gray);color:var(--egv-navy);font-size:16px;line-height:1.6}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 .9em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.teoria{-webkit-user-select:none;user-select:none}
+.cintillo{background:var(--egv-navy);color:#fff;font-size:.72rem;letter-spacing:.12em;text-align:center;padding:6px 10px;font-weight:700}
+.cintillo span{color:var(--egv-orange)}
+.toolbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--egv-line);box-shadow:0 2px 10px rgba(27,42,74,.08)}
+.toolbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.marca{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.marca svg{width:44px;height:44px;flex:0 0 44px}
+.marca-txt{font-weight:800;font-size:.78rem;letter-spacing:.06em;line-height:1.2}
+.marca-txt small{display:block;font-weight:600;color:var(--egv-blue);letter-spacing:.02em;font-size:.72rem}
+.btn{appearance:none;border:2px solid transparent;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;line-height:1.2;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(27,42,74,.15)}
+.btn:focus-visible{outline:3px solid var(--egv-orange);outline-offset:2px}
+.btn svg{width:18px;height:18px}
+.btn-navy{background:var(--egv-navy);color:#fff}
+.btn-orange{background:var(--egv-orange);color:var(--egv-navy)}
+.btn-ghost{background:#fff;color:var(--egv-navy);border-color:var(--egv-line)}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.progreso{height:8px;background:#E5E7EB}
+.progreso-barra{height:100%;width:0;background:var(--egv-orange);transition:width .4s}
+.progreso-txt{font-size:.75rem;font-weight:700;padding:3px 16px;text-align:right;background:#fff}
+main{padding:20px 0 10px}
+.hero{background:linear-gradient(135deg,#1B2A4A,#24365e);color:#fff;border-radius:var(--radius);padding:24px;margin-bottom:20px;border-bottom:8px solid var(--egv-orange)}
+.hero small{letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;opacity:.9}
+.hero h1{font-size:1.7rem;margin:6px 0 8px}
+.marcador{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.marcador div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 14px;font-weight:700}
+.marcador b{color:var(--egv-orange);font-size:1.3rem;display:block;line-height:1.1}
+.card{background:#fff;border-radius:var(--radius);box-shadow:0 1px 3px rgba(27,42,74,.08);padding:22px;margin-bottom:20px;border:1px solid var(--egv-line)}
+.sec-titulo{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.sec-num{background:var(--egv-navy);color:#fff;border-radius:10px;padding:4px 10px;font-weight:800;font-size:.8rem;letter-spacing:.05em}
+.sec-titulo h2{margin:0;font-size:1.3rem}
+.ronda-pj{margin-left:auto;font-weight:800;background:var(--egv-soft-orange);border:2px solid var(--egv-orange);border-radius:10px;padding:4px 12px;font-size:.9rem}
+.item{border:1px solid var(--egv-line);border-radius:12px;padding:14px;margin-bottom:12px}
+.item.correcto{border-color:var(--egv-blue);background:#FAFCFF}
+.item.incorrecto{border-color:var(--egv-red);background:#FFFBFB}
+.item-q{font-weight:700;margin-bottom:10px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops button{border:2px solid var(--egv-line);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;color:var(--egv-navy);cursor:pointer}
+.ops button:hover:not([disabled]){border-color:var(--egv-blue)}
+.ops button[disabled]{cursor:default;opacity:.55}
+.ops button.elegida{opacity:1;border-color:var(--egv-red);background:#FEF2F2}
+.ops button.correcta{opacity:1;border-color:var(--egv-blue);background:var(--egv-soft-blue)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.92rem}
+.fb.ok{background:var(--egv-soft-blue);border-left:5px solid var(--egv-blue)}
+.fb.mal{background:#FEF2F2;border-left:5px solid var(--egv-red)}
+.acciones{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.medalla{text-align:center;padding:26px}
+.medalla .ico{font-size:4rem;line-height:1}
+.pie-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+footer{background:var(--egv-navy);color:#fff;padding:18px 0;font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.toast-zona{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;width:min(560px,calc(100% - 24px));pointer-events:none}
+.toast{background:var(--egv-navy);color:#fff;border-left:6px solid var(--egv-orange);border-radius:12px;padding:12px 16px;box-shadow:0 10px 26px rgba(0,0,0,.25);font-size:.92rem}
+.modal-fondo{position:fixed;inset:0;background:rgba(27,42,74,.55);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-fondo.abierto{display:flex}
+.modal{background:#fff;border-radius:var(--radius);padding:22px;max-width:440px;width:100%;border-top:6px solid var(--egv-orange)}
+body.pseudo-fs .toolbar{position:fixed;left:0;right:0}
+body.pseudo-fs main{padding-top:110px}
+body.pseudo-fs .wrap{max-width:1280px}
+@media (max-width:520px){.hero h1{font-size:1.35rem}.card{padding:16px}.marca-txt small{display:none}.btn{padding:8px 10px;font-size:.82rem}.ops button{width:100%;text-align:left}}
+@media print{.toolbar,.progreso,.progreso-txt,.pie-nav,.toast-zona,.acciones,.cintillo{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}.hero{background:#fff;color:var(--egv-navy);border:2px solid var(--egv-navy)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="egv-iso" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#1B2A4A"/><circle cx="32" cy="32" r="25" fill="none" stroke="#2563EB" stroke-width="3.5"/><path d="M32 9 A23 23 0 0 1 55 32" fill="none" stroke="#F57C00" stroke-width="4" stroke-linecap="round"/><text x="32" y="38.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-weight="800" font-size="17" fill="#FFFFFF">EGV</text></symbol>
+</defs></svg>
+<div class="cintillo">COLEGIO EDUCA GUATE VIRTUAL <span>•</span> NIVEL DIVERSIFICADO (BACHILLERATO)</div>
+<header class="toolbar">
+  <div class="wrap">
+    <div class="marca"><svg role="img" aria-label="Isotipo EGV"><use href="#egv-iso"/></svg><div class="marca-txt">COLEGIO EDUCA GUATE VIRTUAL<small>③ Gimnasio de Matemáticas · S15</small></div></div>
+    <button class="btn btn-ghost" id="btnFS" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="btnFSTxt">Modo Pantalla Completa</span></button>
+  </div>
+  <div class="progreso" role="progressbar" aria-label="Ejercicios respondidos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progreso"><div class="progreso-barra" id="progresoBarra"></div></div>
+  <div class="progreso-txt" id="progresoTxt">Progreso: 0 %</div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <small>Unidad II · Semana 15 · Indicador 2.3</small>
+    <h1>Gimnasio de Matemáticas: entrena con parábolas</h1>
+    <p style="margin:0">Cuatro rondas de ejercicios rápidos con retroalimentación inmediata. Cada respuesta se revisa al instante y te explica el porqué. Puedes repetir cada ronda las veces que quieras.</p>
+    <div class="marcador">
+      <div><b id="mPuntos">0</b>aciertos</div>
+      <div><b id="mResp">0 / 0</b>respondidos</div>
+      <div><b id="mRacha">0</b>racha actual 🔥</div>
+      <div><b id="mMejor">0</b>mejor racha</div>
+    </div>
+  </section>
+  <div id="rondas"></div>
+  <section class="card medalla" id="medalla" hidden></section>
+  <nav class="pie-nav" aria-label="Navegación entre lecciones">
+    <a class="btn btn-ghost" href="../gimnasio-14/index.html" id="btnAnterior">← Lección Anterior</a>
+    <button class="btn btn-ghost" type="button" id="btnReiniciar">Reiniciar gimnasio</button>
+    <a class="btn btn-navy" href="../gimnasio-16/index.html">Siguiente Lección →</a>
+  </nav>
+</main>
+<footer><div class="wrap"><div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" aria-hidden="true"><use href="#egv-iso"/></svg><b>COLEGIO EDUCA GUATE VIRTUAL</b></div><div>Matemáticas · Cuarto Bachillerato · Gimnasio 15</div></div></footer>
+<div class="toast-zona" id="toasts" aria-live="polite"></div>
+<div class="modal-fondo" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalT"><div class="modal"><h3 id="modalT">¿Reiniciar el gimnasio?</h3><p>Se borrarán todas tus respuestas y rachas de este gimnasio.</p><div class="acciones" style="justify-content:flex-end"><button class="btn btn-ghost" type="button" id="modalNo">Cancelar</button><button class="btn btn-navy" type="button" id="modalSi" style="background:#DC2626">Sí, reiniciar</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+var CLAVE = 'egv_4bach_matematica_gimnasio_15';
+var MSG = 'En Colegio EducaGuate Virtual valoramos tu pensamiento original. Redacta tus respuestas con tus propias palabras.';
+var RONDAS = [{"t": "Ronda 1 · Vértice", "i": "Encuentra el vértice.", "items": [{"q": "y = (x − 5)² + 2", "o": ["(5, 2)", "(−5, 2)", "(2, 5)"], "k": "(5, 2)", "e": "Forma vértice."}, {"q": "y = −(x + 3)² − 1", "o": ["(−3, −1)", "(3, −1)", "(−3, 1)"], "k": "(−3, −1)", "e": "h = −3."}, {"q": "y = x² + 2x − 3", "o": ["(−1, −4)", "(1, 0)", "(2, 5)"], "k": "(−1, −4)", "e": "h = −1; k = 1 − 2 − 3."}, {"q": "y = 2x² − 8x + 3", "o": ["(2, −5)", "(−2, 27)", "(4, 3)"], "k": "(2, −5)", "e": "h = 8/4; k = 8 − 16 + 3."}, {"q": "y = x² − 9", "o": ["(0, −9)", "(3, 0)", "(−9, 0)"], "k": "(0, −9)", "e": "b = 0."}, {"q": "y = (x − 1)(x − 7)", "o": ["(4, −9)", "(1, 7)", "(4, 9)"], "k": "(4, −9)", "e": "Punto medio de 1 y 7; y = 3 · (−3)."}]}, {"t": "Ronda 2 · Concavidad y extremos", "i": "¿Máximo o mínimo?", "items": [{"q": "y = 3x² − x + 1", "o": ["Mínimo", "Máximo"], "k": "Mínimo", "e": "a > 0."}, {"q": "y = −x² + 4x", "o": ["Máximo", "Mínimo"], "k": "Máximo", "e": "a < 0."}, {"q": "Valor máximo de y = −x² + 4x", "o": ["4", "2", "0"], "k": "4", "e": "h = 2: −4 + 8."}, {"q": "Valor mínimo de y = (x + 2)² + 7", "o": ["7", "−2", "2"], "k": "7", "e": "k = 7."}, {"q": "Rango de y = −(x − 1)² + 3", "o": ["y ≤ 3", "y ≥ 3", "ℝ"], "k": "y ≤ 3", "e": "Abre hacia abajo."}, {"q": "Rango de y = 2x² − 1", "o": ["y ≥ −1", "y ≤ −1", "y ≥ 0"], "k": "y ≥ −1", "e": "Vértice (0, −1)."}]}, {"t": "Ronda 3 · Transformaciones", "i": "Describe el cambio respecto de y = x².", "items": [{"q": "y = (x + 4)²", "o": ["4 a la izquierda", "4 a la derecha", "4 arriba"], "k": "4 a la izquierda", "e": "h = −4."}, {"q": "y = x² − 6", "o": ["6 abajo", "6 a la derecha", "6 arriba"], "k": "6 abajo", "e": "k = −6."}, {"q": "y = −x² + 1", "o": ["Reflejada y 1 arriba", "Reflejada y 1 abajo", "1 a la derecha"], "k": "Reflejada y 1 arriba", "e": "a = −1, k = 1."}, {"q": "y = 5x²", "o": ["Más estrecha", "Más ancha", "Reflejada"], "k": "Más estrecha", "e": "|a| > 1."}, {"q": "¿Qué función es y = x² movida 2 a la derecha y 3 arriba?", "o": ["y = (x − 2)² + 3", "y = (x + 2)² + 3", "y = (x − 3)² + 2"], "k": "y = (x − 2)² + 3", "e": "h = 2, k = 3."}, {"q": "¿Qué función es y = x² reflejada y movida 1 a la izquierda?", "o": ["y = −(x + 1)²", "y = −(x − 1)²", "y = −x² + 1"], "k": "y = −(x + 1)²", "e": "a = −1, h = −1."}]}, {"t": "Ronda 4 · Polinomios y optimización", "i": "Aplica lo aprendido.", "items": [{"q": "Ceros de f(x) = x(x − 2)(x + 5)", "o": ["0, 2 y −5", "2 y −5", "0, −2 y 5"], "k": "0, 2 y −5", "e": "Cada factor se anula."}, {"q": "Máximo número de ceros reales de un polinomio de grado 4", "o": ["4", "3", "5"], "k": "4", "e": "Igual al grado."}, {"q": "y = x³: a la derecha la gráfica…", "o": ["Sube", "Baja", "Es horizontal"], "k": "Sube", "e": "Grado impar, coeficiente positivo."}, {"q": "Área máxima con 60 m de cerca", "o": ["225 m²", "900 m²", "450 m²"], "k": "225 m²", "e": "Cuadrado de 15 m."}, {"q": "h = −5t² + 20t. Altura máxima", "o": ["20 m", "40 m", "10 m"], "k": "20 m", "e": "t = 2: −20 + 40."}, {"q": "I = −p² + 50p. Precio óptimo", "o": ["25", "50", "625"], "k": "25", "e": "−50/(−2)."}]}];
+
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+var S = {r:{}, racha:0, mejor:0, intentos:{}};
+try{ var raw = localStorage.getItem(CLAVE); if(raw){ var o = JSON.parse(raw); if(o && o.r){ S = o; S.intentos = S.intentos || {}; } } }catch(e){}
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(S)); }catch(e){} }
+var ult='', ultT=0;
+function toast(t){ var n=Date.now(); if(t===ult && n-ultT<1800) return; ult=t; ultT=n; var d=document.createElement('div'); d.className='toast'; d.textContent=t; $('#toasts').appendChild(d); setTimeout(function(){ d.remove(); }, 4200); }
+var TOTAL = RONDAS.reduce(function(a,r){ return a + r.items.length; }, 0);
+
+function render(){
+  $('#rondas').innerHTML = RONDAS.map(function(R,ri){
+    return '<section class="card teoria" id="ronda-'+ri+'"><div class="sec-titulo"><span class="sec-num">RONDA '+(ri+1)+'</span><h2>'+esc(R.t.split('· ')[1])+'</h2><span class="ronda-pj" id="pj-'+ri+'"></span></div><p>'+esc(R.i)+'</p>'+
+      R.items.map(function(it,ii){
+        return '<div class="item" id="it-'+ri+'-'+ii+'"><div class="item-q">'+(ii+1)+'. '+esc(it.q)+'</div><div class="ops">'+
+          it.o.map(function(op){ return '<button type="button" data-r="'+ri+'" data-i="'+ii+'" data-v="'+esc(op)+'">'+esc(op)+'</button>'; }).join('')+
+          '</div><div class="fb-z"></div></div>';
+      }).join('')+
+      '<div class="acciones"><button class="btn btn-ghost" type="button" data-reintentar="'+ri+'">↻ Repetir ronda '+(ri+1)+'</button></div></section>';
+  }).join('');
+  $$('.ops button').forEach(function(b){ b.addEventListener('click', function(){ responder(+b.getAttribute('data-r'), +b.getAttribute('data-i'), b.getAttribute('data-v')); }); });
+  $$('[data-reintentar]').forEach(function(b){ b.addEventListener('click', function(){ var ri = +b.getAttribute('data-reintentar'); S.r[ri] = {}; S.intentos[ri] = (S.intentos[ri]||1) + 1; S.racha = 0; guardar(); pintar(); $('#ronda-'+ri).scrollIntoView({behavior:'smooth', block:'start'}); }); });
+  pintar();
+}
+function responder(ri, ii, v){
+  S.r[ri] = S.r[ri] || {};
+  if(S.r[ri][ii] !== undefined) return;
+  S.r[ri][ii] = v;
+  var ok = v === RONDAS[ri].items[ii].k;
+  S.racha = ok ? S.racha + 1 : 0;
+  if(S.racha > S.mejor) S.mejor = S.racha;
+  if(ok && S.racha > 0 && S.racha % 5 === 0) toast('🔥 ¡Racha de ' + S.racha + ' aciertos seguidos!');
+  guardar(); pintar();
+}
+function pintar(){
+  var aciertos = 0, resp = 0;
+  RONDAS.forEach(function(R,ri){
+    var rr = S.r[ri] || {}, a = 0, n = 0;
+    R.items.forEach(function(it,ii){
+      var box = $('#it-'+ri+'-'+ii), v = rr[ii], fz = $('.fb-z', box);
+      box.classList.remove('correcto','incorrecto');
+      $$('button', box).forEach(function(b){ b.disabled = v !== undefined; b.classList.remove('elegida','correcta'); });
+      if(v === undefined){ fz.innerHTML = ''; return; }
+      n++; var ok = v === it.k; if(ok) a++;
+      box.classList.add(ok ? 'correcto' : 'incorrecto');
+      $$('button', box).forEach(function(b){ var bv = b.getAttribute('data-v'); if(bv === it.k) b.classList.add('correcta'); else if(bv === v) b.classList.add('elegida'); });
+      fz.innerHTML = '<div class="fb '+(ok?'ok':'mal')+'">'+(ok ? '✔ <b>Correcto.</b> ' : '✘ <b>No es así.</b> La respuesta es «'+esc(it.k)+'». ')+esc(it.e)+'</div>';
+    });
+    aciertos += a; resp += n;
+    $('#pj-'+ri).textContent = a + ' / ' + R.items.length + (S.intentos[ri] > 1 ? ' · intento ' + S.intentos[ri] : '');
+  });
+  $('#mPuntos').textContent = aciertos;
+  $('#mResp').textContent = resp + ' / ' + TOTAL;
+  $('#mRacha').textContent = S.racha;
+  $('#mMejor').textContent = S.mejor;
+  var pct = Math.round(resp / TOTAL * 100);
+  $('#progresoBarra').style.width = pct + '%';
+  $('#progreso').setAttribute('aria-valuenow', pct);
+  $('#progresoTxt').textContent = 'Progreso: ' + pct + ' % · Aciertos: ' + aciertos + ' de ' + TOTAL;
+  var m = $('#medalla');
+  if(resp === TOTAL){
+    var p = aciertos / TOTAL, ico = p >= .9 ? '🥇' : p >= .7 ? '🥈' : '🥉';
+    var txt = p >= .9 ? '¡Excelente! Dominas los conceptos de esta semana.' : p >= .7 ? 'Muy bien. Repite las rondas donde fallaste para llegar al oro.' : 'Buen inicio. Repasa la Guía y el Laboratorio y repite las rondas.';
+    m.hidden = false;
+    m.innerHTML = '<div class="ico">'+ico+'</div><h2>Gimnasio completado: '+aciertos+' de '+TOTAL+' aciertos</h2><p>'+txt+'</p><p style="margin:0">Mejor racha: <b>'+S.mejor+'</b>. Ahora pasa al <b>④ Reto Aplicado</b>.</p>';
+  } else m.hidden = true;
+}
+
+/* Reinicio */
+var modal = $('#modal');
+$('#btnReiniciar').addEventListener('click', function(){ modal.classList.add('abierto'); $('#modalNo').focus(); });
+$('#modalNo').addEventListener('click', function(){ modal.classList.remove('abierto'); });
+modal.addEventListener('click', function(e){ if(e.target === modal) modal.classList.remove('abierto'); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') modal.classList.remove('abierto'); });
+$('#modalSi').addEventListener('click', function(){ try{ localStorage.removeItem(CLAVE); }catch(e){} location.reload(); });
+$('#btnAnterior').addEventListener('click', function(e){ if(this.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+
+/* Pantalla completa */
+function enFS(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function etiqueta(on){ $('#btnFSTxt').textContent = on ? 'Salir de Pantalla Completa' : 'Modo Pantalla Completa'; }
+$('#btnFS').addEventListener('click', function(){
+  if(document.body.classList.contains('pseudo-fs')){ document.body.classList.remove('pseudo-fs'); etiqueta(false); return; }
+  if(enFS()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  var alt = function(){ document.body.classList.add('pseudo-fs'); etiqueta(true); toast('Tu navegador o Moodle no permite la pantalla completa real aquí; activamos el modo de lectura ampliada.'); };
+  if(!req || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)){ alt(); return; }
+  try{ var pr = req.call(el); if(pr && pr.catch) pr.catch(alt); }catch(e){ alt(); }
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev, function(){ etiqueta(enFS()); }); });
+
+/* Anti-plagio */
+['copy','cut','paste','contextmenu','drop'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); toast(MSG); }, true); });
+document.addEventListener('dragstart', function(e){ e.preventDefault(); }, true);
+document.addEventListener('keydown', function(e){ var k = (e.key||'').toLowerCase(); if((e.ctrlKey||e.metaKey) && ['c','v','x','u'].indexOf(k) >= 0){ e.preventDefault(); toast(MSG); } }, true);
+
+render();
+})();
+</script>
+</body>
+</html>
